@@ -1,0 +1,24 @@
+source = "synthetic"
+width = 960
+height = 540
+fps = 20
+recording = true
+data_dir = "data"
+headless = false
+endpoint = "tcp://127.0.0.1:5556"
+console_endpoint = "tcp://127.0.0.1:5557"
+min_area = 500
+dwell_seconds = 0.5
+cooldown_seconds = 5
+class_thresholds = { person = 0.4, car = 0.45, truck = 0.45 }
+
+[[zones]]
+name = "entry-zone"
+polygon = [[420, 150], [940, 150], [940, 530], [420, 530]]
+dwell_seconds = 1.0
+cooldown_seconds = 15.0
+
+[[lines]]
+name = "entry-gate"
+start = [420, 150]
+end = [420, 530]

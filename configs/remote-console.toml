@@ -1,0 +1,24 @@
+source = "remote"
+width = 640
+height = 360
+fps = 15
+recording = false
+headless = false
+endpoint = "tcp://127.0.0.1:5556"
+console_endpoint = "tcp://127.0.0.1:5557"
+command_endpoint = "tcp://127.0.0.1:5558"
+min_area = 500
+dwell_seconds = 1
+cooldown_seconds = 10
+class_thresholds = { person = 0.4, car = 0.45, truck = 0.45 }
+
+[[zones]]
+name = "entry-zone"
+polygon = [[280, 100], [630, 100], [630, 350], [280, 350]]
+dwell_seconds = 1.0
+cooldown_seconds = 15.0
+
+[[lines]]
+name = "entry-gate"
+start = [280, 100]
+end = [280, 350]

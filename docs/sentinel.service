@@ -1,0 +1,14 @@
+[Unit]
+Description=SENTINEL local video monitoring node
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/sentinel
+ExecStart=/opt/sentinel/.venv/bin/sentinel run --role node --source 0 --headless --config configs/rpi.toml
+Restart=on-failure
+RestartSec=3
+User=sentinel
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,26 @@
+source = "0"
+width = 480
+height = 270
+fps = 8
+recording = true
+data_dir = "data"
+headless = true
+sweep_enabled = true
+sweep_rate = 4.0
+endpoint = "tcp://127.0.0.1:5556"
+console_endpoint = "tcp://127.0.0.1:5557"
+min_area = 350
+dwell_seconds = 1
+cooldown_seconds = 15
+class_thresholds = { person = 0.4, car = 0.45, truck = 0.45 }
+
+[[zones]]
+name = "entry-zone"
+polygon = [[210, 75], [470, 75], [470, 265], [210, 265]]
+dwell_seconds = 1.0
+cooldown_seconds = 15.0
+
+[[lines]]
+name = "entry-gate"
+start = [210, 75]
+end = [210, 265]

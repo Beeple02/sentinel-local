@@ -1,0 +1,39 @@
+# Python environments, bytecode, test/lint caches, and editable-install metadata
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Runtime data, local captures, generated reports and model weights
+data/
+outputs/
+models/
+*.onnx
+*.pt
+*.pth
+
+# Local HUD edits, credentials, and environment configuration
+sentinel.overlays.toml
+*.overlays.toml
+*.key
+.env
+.env.*
+!.env.example
+
+# Local experiments and downloaded build tools
+work/
+build/
+dist/
+*.log
+*.tmp
+*.bak
+*.orig
+*.swp
+Thumbs.db
+Desktop.ini
