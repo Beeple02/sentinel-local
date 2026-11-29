@@ -24,7 +24,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\sentinel.exe run --role all --source synthetic --frames 600
 ```
 
-This opens the synthetic demo HUD for 600 frames (about 30 seconds) and writes events and clips under `data/`. For a no-window run, add `--headless`; for a live webcam, replace `synthetic` with camera index `0`. Use `--no-record` to avoid recordings. This workspace already has a Python 3.11 virtual environment; after dependencies are installed, its direct launch command is `.\.venv\Scripts\sentinel.exe run --role all --source synthetic --frames 600`.
+This opens the synthetic demo HUD for 600 frames (about 30 seconds) and writes events and clips under `data/`. For a no-window run, add `--headless`; for a live webcam, replace `synthetic` with camera index `0`. Use `--no-record` to avoid recordings. After installation, the direct launch command is `.\.venv\Scripts\sentinel.exe run --role all --source synthetic --frames 600`.
 
 For a status of what was tested and what a future maintainer should do next, see [docs/hand-off.md](docs/hand-off.md) and [docs/acceptance-status.md](docs/acceptance-status.md).
 
