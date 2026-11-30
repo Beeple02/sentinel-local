@@ -21,6 +21,7 @@ from .io.alerts import AlertDispatcher
 from .io.arduino import ArduinoBridge
 from .io.detectors.motion import MotionDetector
 from .io.detectors.onnx_yolo import OnnxYoloDetector, OpenVinoYoloDetector
+from .io.detectors.yolov8_light import create_light_detector
 from .io.recorder import EventClipBuffer, Recorder
 from .io.sources import OpenCVSource, SyntheticSource
 from .io.sources.remote import RemoteSource
@@ -28,12 +29,24 @@ from .io.transport.commands import CommandClient, CommandServer
 from .io.transport.zmq_pub import Publisher
 from .io.transport.zmq_sub import Subscriber
 from .ui.hud import HUD, TrackView
+from .ui.minimal_hud import MinimalHUD
 
 log = logging.getLogger("sentinel")
 
 
 def _detector(cfg):
-    if cfg["detector"] in ("onnx", "openvino"):
+    if cfg["detector"] == "light":
+        try:
+            return create_light_detector(cfg)
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            if not cfg.get("onnx_fallback_to_motion", False):
+                raise SystemExit(
+                    f"detector='{cfg['detector']}' requires a usable model: {exc}. "
+                    "Fetch it with scripts/get_models.py (see the README) or set "
+                    "onnx_fallback_to_motion = true to use MOG2 motion detection instead."
+                ) from exc
+            log.warning("Light detector unavailable (%s); falling back to MOG2", exc)
+    elif cfg["detector"] in ("onnx", "openvino"):
         try:
             settings = (
                 cfg["model_path"],
@@ -115,8 +128,19 @@ class NodeRuntime:
 
         self.pending_ui_commands = []
         headless = args.headless or cfg["headless"]
-        self.hud = None if headless else HUD(on_command=self.pending_ui_commands.append)
-        self.overlay = self.hud or HUD()
+        
+        # Utiliser HUD minimal si spécifié dans la config, sinon HUD normal
+        use_minimal = cfg.get("minimal_hud", False)
+        if headless:
+            self.hud = None
+            self.overlay = MinimalHUD() if use_minimal else HUD()
+        else:
+            if use_minimal:
+                self.hud = MinimalHUD(on_command=self.pending_ui_commands.append)
+            else:
+                self.hud = HUD(on_command=self.pending_ui_commands.append)
+            self.overlay = self.hud
+        
         self.overlay.sweep_enabled = self.sweep_active
 
         auth_key = cfg.get("_auth_key")
