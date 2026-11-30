@@ -1,0 +1,49 @@
+# Configuration de benchmark pour le détecteur léger
+source = "synthetic"
+width = 640
+height = 480
+fps = 30
+recording = false
+data_dir = "data"
+headless = true
+minimal_hud = false
+
+endpoint = "tcp://127.0.0.1:5556"
+console_endpoint = "tcp://127.0.0.1:5557"
+command_endpoint = "tcp://127.0.0.1:5558"
+
+detector = "light"
+model_path = "yolov8n.pt"
+yolo_confidence = 0.4
+yolo_nms_threshold = 0.5
+yolo_input_size = 320
+yolo_device = "cpu"
+
+min_area = 300
+dwell_seconds = 0.3
+cooldown_seconds = 3.0
+class_thresholds = { person = 0.4 }
+
+max_storage_mb = 512
+max_log_mb = 5
+log_backups = 1
+preroll_seconds = 2
+postroll_seconds = 1
+
+pan_tilt_limits = [10, 170]
+pan_tilt_max_rate = 35
+pan_tilt_kp = 0.35
+pan_tilt_ki = 0.015  
+pan_tilt_kd = 0.02
+
+sweep_enabled = false
+sweep_rate = 5.0
+sweep_command_interval = 0.5
+
+camera_fov_h = 70.0
+camera_fov_v = 43.0
+camera_heading_offset_deg = 0.0
+camera_elevation_offset_deg = 0.0
+
+onnx_fallback_to_motion = false
+recording_annotated = false
