@@ -20,7 +20,7 @@ from .health import HealthSnapshot, process_memory_mb
 from .io.alerts import AlertDispatcher
 from .io.arduino import ArduinoBridge
 from .io.detectors.motion import MotionDetector
-from .io.detectors.onnx_yolo import OnnxYoloDetector
+from .io.detectors.onnx_yolo import OnnxYoloDetector, OpenVinoYoloDetector
 from .io.recorder import EventClipBuffer, Recorder
 from .io.sources import OpenCVSource, SyntheticSource
 from .io.sources.remote import RemoteSource
@@ -33,20 +33,23 @@ log = logging.getLogger("sentinel")
 
 
 def _detector(cfg):
-    if cfg["detector"] == "onnx":
+    if cfg["detector"] in ("onnx", "openvino"):
         try:
-            return OnnxYoloDetector(
+            settings = (
                 cfg["model_path"],
                 cfg["yolo_confidence"],
                 cfg["yolo_nms_threshold"],
                 cfg["yolo_input_size"],
                 cfg["yolo_classes"],
             )
+            if cfg["detector"] == "openvino":
+                return OpenVinoYoloDetector(*settings, device=cfg["openvino_device"])
+            return OnnxYoloDetector(*settings)
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
             if not cfg.get("onnx_fallback_to_motion", False):
                 raise SystemExit(
-                    f"detector='onnx' requires a usable model: {exc}. "
-                    "Fetch it with scripts/get_models.py (see docs/person-detection.md) or set "
+                    f"detector='{cfg['detector']}' requires a usable model: {exc}. "
+                    "Fetch it with scripts/get_models.py (see the README) or set "
                     "onnx_fallback_to_motion = true to use MOG2 motion detection instead."
                 ) from exc
             log.warning("ONNX detector unavailable (%s); falling back to MOG2", exc)
@@ -62,453 +65,539 @@ def _frame_source(cfg, source=None):
     return OpenCVSource(int(src) if str(src).isdigit() else src, loop=True)
 
 
-def run(args):
-    cfg = load(args.config)
-    if getattr(args, "endpoint", None):
-        cfg["endpoint"] = args.endpoint
-        validate(cfg)
-    source = _frame_source(cfg, args.source)
-    world = World()
-    detector = _detector(cfg)
-    recorder = Recorder(
-        cfg["data_dir"],
-        not args.no_record and cfg["recording"],
-        cfg["fps"],
-        cfg["max_storage_mb"],
-        cfg["max_log_mb"],
-        cfg["log_backups"],
-    )
-    alert_dispatcher = AlertDispatcher(
-        cfg.get("alert_webhook_url"),
-        cfg.get("alert_command"),
-        cfg.get("alert_levels"),
-        cfg.get("alert_event_types"),
-    )
-    arduino = ArduinoBridge(args.arduino)
-    pan_tilt = PanTiltController(
-        limits=tuple(cfg["pan_tilt_limits"]),
-        max_rate=cfg["pan_tilt_max_rate"],
-        kp=cfg["pan_tilt_kp"],
-        ki=cfg["pan_tilt_ki"],
-        kd=cfg["pan_tilt_kd"],
-        fov_h=cfg["camera_fov_h"],
-        fov_v=cfg["camera_fov_v"],
-    )
-    sweep_controller = SweepController(tuple(cfg["pan_tilt_limits"]), cfg["sweep_rate"])
-    sweep_active = cfg["sweep_enabled"]
-    pending_ui_commands = []
-    hud = None if args.headless or cfg["headless"] else HUD(on_command=pending_ui_commands.append)
-    overlay = hud or HUD()
-    overlay.sweep_enabled = sweep_active
-    publisher = (
-        Publisher(cfg["endpoint"], cfg.get("_auth_key"))
-        if args.role == "all" and getattr(args, "publish", False)
-        else None
-    )
-    node_publisher = (
-        Publisher(cfg["console_endpoint"], cfg.get("_auth_key")) if args.role == "node" else None
-    )
-    command_server = (
-        CommandServer(cfg["command_endpoint"], cfg.get("_auth_key"))
-        if args.role == "node"
-        else None
-    )
-    locked_target = None
-    zones = cfg.get("zones", [])
-    if not zones and (args.source or cfg["source"]) == "synthetic":
-        zones = [
+HUD_MODES = ("DAY", "NIGHT", "THERMAL", "EDGES")
+OVERLAY_ACTIONS = ("add_zone", "add_line", "add_poi", "move_overlay", "delete_overlay")
+
+
+class NodeRuntime:
+    """Owns every component of a `run` session and advances it one frame at a time.
+
+    The old `run()` kept all of this in one 450-line function with closures. Splitting it into
+    methods keeps the same behaviour while making each concern (commands, overlay edits, health,
+    pan/tilt control, rules, rendering, publishing, cleanup) readable and testable on its own.
+    """
+
+    def __init__(self, args, cfg):
+        self.args = args
+        self.cfg = cfg
+        self.stop = False
+        self.locked_target = None
+
+        self.source = _frame_source(cfg, args.source)
+        self.world = World()
+        self.detector = _detector(cfg)
+        self.recorder = Recorder(
+            cfg["data_dir"],
+            not args.no_record and cfg["recording"],
+            cfg["fps"],
+            cfg["max_storage_mb"],
+            cfg["max_log_mb"],
+            cfg["log_backups"],
+        )
+        self.alert_dispatcher = AlertDispatcher(
+            cfg.get("alert_webhook_url"),
+            cfg.get("alert_command"),
+            cfg.get("alert_levels"),
+            cfg.get("alert_event_types"),
+        )
+        self.arduino = ArduinoBridge(args.arduino)
+        self.pan_tilt = PanTiltController(
+            limits=tuple(cfg["pan_tilt_limits"]),
+            max_rate=cfg["pan_tilt_max_rate"],
+            kp=cfg["pan_tilt_kp"],
+            ki=cfg["pan_tilt_ki"],
+            kd=cfg["pan_tilt_kd"],
+            fov_h=cfg["camera_fov_h"],
+            fov_v=cfg["camera_fov_v"],
+        )
+        self.sweep_controller = SweepController(tuple(cfg["pan_tilt_limits"]), cfg["sweep_rate"])
+        self.sweep_active = cfg["sweep_enabled"]
+
+        self.pending_ui_commands = []
+        headless = args.headless or cfg["headless"]
+        self.hud = None if headless else HUD(on_command=self.pending_ui_commands.append)
+        self.overlay = self.hud or HUD()
+        self.overlay.sweep_enabled = self.sweep_active
+
+        auth_key = cfg.get("_auth_key")
+        is_node = args.role == "node"
+        self.publisher = (
+            Publisher(cfg["endpoint"], auth_key)
+            if args.role == "all" and getattr(args, "publish", False)
+            else None
+        )
+        self.node_publisher = Publisher(cfg["console_endpoint"], auth_key) if is_node else None
+        self.command_server = CommandServer(cfg["command_endpoint"], auth_key) if is_node else None
+
+        self.zones = self._initial_zones()
+        self.lines = cfg.get("lines", [])
+        self.pois = cfg.get("pois", [])
+        self.rules = self._build_rules()
+
+        preroll = cfg["preroll_seconds"] if args.preroll is None else args.preroll
+        postroll = cfg["postroll_seconds"] if args.postroll is None else args.postroll
+        self.clip_buffer = EventClipBuffer(int(preroll * cfg["fps"]), int(postroll * cfg["fps"]))
+
+        # Loop timers and counters, (re)initialised by `_start_clock`.
+        self.frame_count = 0
+        self.latency_total = 0.0
+        self._start_clock()
+
+    # ------------------------------------------------------------------ setup helpers
+
+    def _start_clock(self):
+        now = time.monotonic()
+        self.started_at = now
+        self.last_frame = now
+        self.last_heartbeat = now
+        self.last_health = now
+        self.last_control = now
+        self.last_sweep_step = now
+        self.last_sweep_command = now
+
+    def _initial_zones(self):
+        zones = self.cfg.get("zones", [])
+        if zones or (self.args.source or self.cfg["source"]) != "synthetic":
+            return zones
+        width, height = self.cfg["width"], self.cfg["height"]
+        return [
             {
                 "name": "demo-perimeter",
-                "polygon": [
-                    [0, 0],
-                    [cfg["width"], 0],
-                    [cfg["width"], cfg["height"]],
-                    [0, cfg["height"]],
-                ],
+                "polygon": [[0, 0], [width, 0], [width, height], [0, height]],
             }
         ]
-    lines = cfg.get("lines", [])
-    pois = cfg.get("pois", [])
-    rules = RuleEngine(
-        zones,
-        cfg["dwell_seconds"],
-        cfg["cooldown_seconds"],
-        lines,
-        cfg.get("class_thresholds"),
-    )
 
-    def handle_command(command, tracks):
-        nonlocal locked_target, zones, lines, pois, rules, sweep_active
+    def _build_rules(self):
+        return RuleEngine(
+            self.zones,
+            self.cfg["dwell_seconds"],
+            self.cfg["cooldown_seconds"],
+            self.lines,
+            self.cfg.get("class_thresholds"),
+        )
+
+    def install_signal_handlers(self):
+        def halt(*_):
+            self.stop = True
+
+        signal.signal(signal.SIGINT, halt)
+        if hasattr(signal, "SIGTERM"):
+            signal.signal(signal.SIGTERM, halt)
+
+    # ------------------------------------------------------------------ commands
+
+    def handle_command(self, command, tracks):
         if not isinstance(command, dict):
             return
-        if command.get("type") == "lock_target" and any(
-            track.id == command.get("target_id") for track in tracks
-        ):
-            locked_target = command["target_id"]
-            log.info("Target lock set: %s", locked_target)
-        elif command.get("type") == "unlock_target" or command.get("type") == "emergency_stop":
-            if locked_target:
-                log.info("Target lock cleared: %s", locked_target)
-            locked_target = None
-            if command.get("type") == "emergency_stop":
-                sweep_active = False
-                overlay.sweep_enabled = False
-            arduino.command("STOP")
-            if command.get("type") == "emergency_stop":
+        kind = command.get("type")
+        if kind == "lock_target":
+            if any(track.id == command.get("target_id") for track in tracks):
+                self.locked_target = command["target_id"]
+                log.info("Target lock set: %s", self.locked_target)
+        elif kind in ("unlock_target", "emergency_stop"):
+            if self.locked_target:
+                log.info("Target lock cleared: %s", self.locked_target)
+            self.locked_target = None
+            if kind == "emergency_stop":
+                self.sweep_active = False
+                self.overlay.sweep_enabled = False
+            self.arduino.command("STOP")
+            if kind == "emergency_stop":
                 log.warning("Emergency stop received")
-        elif command.get("type") == "set_mode" and command.get("mode") in (
-            "DAY",
-            "NIGHT",
-            "THERMAL",
-            "EDGES",
-        ):
-            overlay.mode = command["mode"]
-        elif command.get("type") == "set_sweep" and isinstance(command.get("enabled"), bool):
-            sweep_active = command["enabled"]
-            overlay.sweep_enabled = sweep_active
-            if not sweep_active:
-                arduino.command("STOP")
-        elif command.get("type") in (
-            "add_zone",
-            "add_line",
-            "add_poi",
-            "move_overlay",
-            "delete_overlay",
-        ):
-            new_zones, new_lines, new_pois = copy.deepcopy((zones, lines, pois))
-            action = command["type"]
-            if action == "add_zone":
-                new_zones.append(
-                    {"name": f"drawn-zone-{len(new_zones) + 1}", "polygon": command.get("polygon")}
-                )
-            elif action == "add_line":
-                new_lines.append(
-                    {
-                        "name": f"drawn-line-{len(new_lines) + 1}",
-                        "start": command.get("start"),
-                        "end": command.get("end"),
-                    }
-                )
-            elif action == "add_poi":
-                new_pois.append(
-                    {
-                        "name": f"poi-{len(new_pois) + 1}",
-                        "kind": command.get("kind", "unknown"),
-                        "position": command.get("position"),
-                    }
-                )
-            else:
-                kind = command.get("kind")
-                collections = {"zone": new_zones, "line": new_lines, "poi": new_pois}
-                index = command.get("index")
-                if (
-                    kind not in collections
-                    or not isinstance(index, int)
-                    or isinstance(index, bool)
-                    or not 0 <= index < len(collections[kind])
-                ):
-                    log.warning("Rejected HUD overlay edit with invalid selection")
-                    return
-                if action == "delete_overlay":
-                    collections[kind].pop(index)
-                else:
-                    dx, dy = command.get("dx"), command.get("dy")
-                    if (
-                        isinstance(dx, bool)
-                        or isinstance(dy, bool)
-                        or not isinstance(dx, (int, float))
-                        or not isinstance(dy, (int, float))
-                        or not math.isfinite(dx)
-                        or not math.isfinite(dy)
-                        or abs(dx) > cfg["width"]
-                        or abs(dy) > cfg["height"]
-                    ):
-                        log.warning("Rejected HUD overlay move with invalid offset")
-                        return
-                    item = collections[kind][index]
-                    if kind == "zone":
-                        item["polygon"] = [[x + dx, y + dy] for x, y in item["polygon"]]
-                    elif kind == "line":
-                        for endpoint in ("start", "end"):
-                            x, y = item[endpoint]
-                            item[endpoint] = [x + dx, y + dy]
-                    else:
-                        x, y = item["position"]
-                        item["position"] = [x + dx, y + dy]
-            try:
-                validate({**cfg, "zones": new_zones, "lines": new_lines, "pois": new_pois})
-                save_overlays(args.config, new_zones, new_lines, new_pois)
-            except (OSError, ValueError) as exc:
-                log.warning("Rejected HUD edit: %s", exc)
+        elif kind == "set_mode" and command.get("mode") in HUD_MODES:
+            self.overlay.mode = command["mode"]
+        elif kind == "set_sweep" and isinstance(command.get("enabled"), bool):
+            self.sweep_active = command["enabled"]
+            self.overlay.sweep_enabled = self.sweep_active
+            if not self.sweep_active:
+                self.arduino.command("STOP")
+        elif kind in OVERLAY_ACTIONS:
+            self._edit_overlays(command)
+
+    def _poll_commands(self, tracks, drain=False):
+        """Handle remote commands: one per frame normally, all of them while the source is down."""
+        if not self.command_server:
+            return
+        command = self.command_server.receive()
+        while command:
+            self.handle_command(command, tracks)
+            if not drain:
                 return
-            zones, lines, pois = new_zones, new_lines, new_pois
-            rules = RuleEngine(
-                zones,
-                cfg["dwell_seconds"],
-                cfg["cooldown_seconds"],
-                lines,
-                cfg.get("class_thresholds"),
+            command = self.command_server.receive()
+
+    def _drain_ui_commands(self, tracks):
+        while self.pending_ui_commands:
+            self.handle_command(self.pending_ui_commands.pop(0), tracks)
+
+    def _sync_hud_lock(self):
+        """In `all` mode the HUD owns the lock; release the servos when it is cleared."""
+        if self.args.role == "all" and self.hud:
+            was_locked = self.locked_target
+            self.locked_target = self.hud.locked
+            if was_locked and not self.locked_target:
+                self.arduino.command("STOP")
+        if self.command_server:
+            self.overlay.locked = self.locked_target
+
+    # ------------------------------------------------------------------ overlay edits
+
+    def _edit_overlays(self, command):
+        action = command["type"]
+        new_zones, new_lines, new_pois = copy.deepcopy((self.zones, self.lines, self.pois))
+        if action.startswith("add_"):
+            self._add_overlay(action, command, new_zones, new_lines, new_pois)
+        elif not self._modify_overlay(action, command, new_zones, new_lines, new_pois):
+            return
+        try:
+            validate(
+                {**self.cfg, "zones": new_zones, "lines": new_lines, "pois": new_pois},
             )
-            log.info("Saved HUD edit %s", action)
+            save_overlays(self.args.config, new_zones, new_lines, new_pois)
+        except (OSError, ValueError) as exc:
+            log.warning("Rejected HUD edit: %s", exc)
+            return
+        self.zones, self.lines, self.pois = new_zones, new_lines, new_pois
+        self.rules = self._build_rules()
+        log.info("Saved HUD edit %s", action)
 
-    preroll = cfg["preroll_seconds"] if args.preroll is None else args.preroll
-    postroll = cfg["postroll_seconds"] if args.postroll is None else args.postroll
-    clip_buffer = EventClipBuffer(int(preroll * cfg["fps"]), int(postroll * cfg["fps"]))
-    stop = False
-
-    def halt(*_):
-        nonlocal stop
-        stop = True
-
-    signal.signal(signal.SIGINT, halt)
-    if hasattr(signal, "SIGTERM"):
-        signal.signal(signal.SIGTERM, halt)
-    try:
-        start = time.monotonic()
-        count = 0
-        last = start
-        last_heartbeat = start
-        last_health = start
-        last_control = start
-        last_sweep_step = start
-        last_sweep_command = start
-        latency_total = 0.0
-        while not stop and (args.frames <= 0 or count < args.frames):
-            frame, stamp = source.read()
-            if frame is None:
-                now = time.monotonic()
-                arduino.poll()
-                if command_server:
-                    command = command_server.receive()
-                    while command:
-                        handle_command(command, world.tracks)
-                        command = command_server.receive()
-                if node_publisher and now - last_health >= 1.0:
-                    node_publisher.send(
-                        "health",
-                        HealthSnapshot(
-                            timestamp=now,
-                            fps=0.0,
-                            inference_ms=detector.latency_ms,
-                            track_count=len(world.tracks),
-                            source_ok=False,
-                            arduino_status=arduino.status,
-                            process_memory_mb=process_memory_mb(),
-                            arduino_sensor_status=arduino.sensor_status,
-                            arduino_pan_deg=(arduino.telemetry or {}).get("pan_deg"),
-                            arduino_tilt_deg=(arduino.telemetry or {}).get("tilt_deg"),
-                            compass_heading_deg=(arduino.telemetry or {}).get("heading_deg"),
-                        ).as_message(),
-                    )
-                    last_health = now
-                continue
-            use_ground_truth = getattr(args, "synthetic_ground_truth", False)
-            detections = (
-                source.detections()
-                if isinstance(source, SyntheticSource) and use_ground_truth
-                else detector.detect(frame)
+    @staticmethod
+    def _add_overlay(action, command, zones, lines, pois):
+        if action == "add_zone":
+            zones.append(
+                {"name": f"drawn-zone-{len(zones) + 1}", "polygon": command.get("polygon")}
             )
-            tracks = world.update_detections(detections)
-            for track in tracks:
-                if track.missed == 0:
-                    recorder.detection(track, time.time())
-            now = time.monotonic()
-            if now - last_heartbeat >= 1.0:
-                arduino.heartbeat()
-                last_heartbeat = now
-            arduino.poll()
-            fps = 1 / max(0.0001, now - last)
-            last = now
-            if node_publisher and now - last_health >= 1.0:
-                health = HealthSnapshot(
-                    timestamp=now,
-                    fps=fps,
-                    inference_ms=detector.latency_ms,
-                    track_count=len(tracks),
-                    source_ok=True,
-                    arduino_status=arduino.status,
-                    process_memory_mb=process_memory_mb(),
-                    arduino_sensor_status=arduino.sensor_status,
-                    arduino_pan_deg=(arduino.telemetry or {}).get("pan_deg"),
-                    arduino_tilt_deg=(arduino.telemetry or {}).get("tilt_deg"),
-                    compass_heading_deg=(arduino.telemetry or {}).get("heading_deg"),
+        elif action == "add_line":
+            lines.append(
+                {
+                    "name": f"drawn-line-{len(lines) + 1}",
+                    "start": command.get("start"),
+                    "end": command.get("end"),
+                }
+            )
+        else:  # add_poi
+            pois.append(
+                {
+                    "name": f"poi-{len(pois) + 1}",
+                    "kind": command.get("kind", "unknown"),
+                    "position": command.get("position"),
+                }
+            )
+
+    def _modify_overlay(self, action, command, zones, lines, pois):
+        """Delete or move an existing overlay. Returns False if the request was rejected."""
+        collections = {"zone": zones, "line": lines, "poi": pois}
+        kind = command.get("kind")
+        index = command.get("index")
+        if (
+            kind not in collections
+            or not isinstance(index, int)
+            or isinstance(index, bool)
+            or not 0 <= index < len(collections[kind])
+        ):
+            log.warning("Rejected HUD overlay edit with invalid selection")
+            return False
+        if action == "delete_overlay":
+            collections[kind].pop(index)
+            return True
+        dx, dy = command.get("dx"), command.get("dy")
+        if not self._valid_offset(dx, dy):
+            log.warning("Rejected HUD overlay move with invalid offset")
+            return False
+        self._shift_overlay(kind, collections[kind][index], dx, dy)
+        return True
+
+    def _valid_offset(self, dx, dy):
+        for value, limit in ((dx, self.cfg["width"]), (dy, self.cfg["height"])):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or abs(value) > limit
+            ):
+                return False
+        return True
+
+    @staticmethod
+    def _shift_overlay(kind, item, dx, dy):
+        if kind == "zone":
+            item["polygon"] = [[x + dx, y + dy] for x, y in item["polygon"]]
+        elif kind == "line":
+            for endpoint in ("start", "end"):
+                x, y = item[endpoint]
+                item[endpoint] = [x + dx, y + dy]
+        else:
+            x, y = item["position"]
+            item["position"] = [x + dx, y + dy]
+
+    # ------------------------------------------------------------------ health
+
+    def _publish_health(self, now, fps, track_count, source_ok):
+        if not self.node_publisher or now - self.last_health < 1.0:
+            return
+        telemetry = self.arduino.telemetry or {}
+        snapshot = HealthSnapshot(
+            timestamp=now,
+            fps=fps,
+            inference_ms=self.detector.latency_ms,
+            track_count=track_count,
+            source_ok=source_ok,
+            arduino_status=self.arduino.status,
+            process_memory_mb=process_memory_mb(),
+            arduino_sensor_status=self.arduino.sensor_status,
+            arduino_pan_deg=telemetry.get("pan_deg"),
+            arduino_tilt_deg=telemetry.get("tilt_deg"),
+            compass_heading_deg=telemetry.get("heading_deg"),
+        )
+        self.node_publisher.send("health", snapshot.as_message())
+        self.last_health = now
+
+    # ------------------------------------------------------------------ pan/tilt control
+
+    def _update_control(self, tracks, frame, now):
+        if self.locked_target:
+            target = next(
+                (t for t in tracks if t.id == self.locked_target and not t.missed),
+                None,
+            )
+            if target:
+                angles = self.pan_tilt.update(
+                    target.kalman.x,
+                    target.kalman.y,
+                    frame.shape[1],
+                    frame.shape[0],
+                    now - self.last_control,
                 )
-                node_publisher.send("health", health.as_message())
-                last_health = now
-            if command_server:
-                command = command_server.receive()
-                if command:
-                    handle_command(command, tracks)
-            while pending_ui_commands:
-                handle_command(pending_ui_commands.pop(0), tracks)
-            if args.role == "all" and hud:
-                was_locked = locked_target
-                locked_target = hud.locked
-                if was_locked and not locked_target:
-                    arduino.command("STOP")
-            if command_server:
-                overlay.locked = locked_target
-            if locked_target:
-                target = next(
-                    (track for track in tracks if track.id == locked_target and not track.missed),
-                    None,
-                )
-                if target:
-                    angles = pan_tilt.update(
-                        target.kalman.x,
-                        target.kalman.y,
-                        frame.shape[1],
-                        frame.shape[0],
-                        now - last_control,
-                    )
-                    if angles:
-                        arduino.command(f"PAN,{angles[0]},TILT,{angles[1]}")
-                    last_control = now
-                else:
-                    locked_target = None
-                    arduino.command("STOP")
-            elif sweep_active:
-                angles = sweep_controller.update(now - last_sweep_step)
-                last_sweep_step = now
-                if angles and now - last_sweep_command >= cfg["sweep_command_interval"]:
-                    arduino.command(f"PAN,{angles[0]},TILT,{angles[1]}")
-                    last_sweep_command = now
+                if angles:
+                    self.arduino.command(f"PAN,{angles[0]},TILT,{angles[1]}")
+                self.last_control = now
             else:
-                last_sweep_step = now
-            for tid, name in rules.evaluate(tracks, now):
-                event = Event(
-                    "zone_intrusion",
-                    "ALERTE",
-                    f"{tid} entered {name}",
-                    track_id=tid,
-                    details={"zone": name},
-                )
-                world.publish(event)
-                recorder.event(event)
-                alert_dispatcher.emit(event)
-                clip_buffer.trigger(tid)
-                log.warning(event.message)
-                arduino.command("BUZZER,1")
-            for tid, line_name, direction, crossing_time in rules.new_crossings:
-                event = Event(
+                self.locked_target = None
+                self.arduino.command("STOP")
+        elif self.sweep_active:
+            angles = self.sweep_controller.update(now - self.last_sweep_step)
+            self.last_sweep_step = now
+            interval = self.cfg["sweep_command_interval"]
+            if angles and now - self.last_sweep_command >= interval:
+                self.arduino.command(f"PAN,{angles[0]},TILT,{angles[1]}")
+                self.last_sweep_command = now
+        else:
+            self.last_sweep_step = now
+
+    # ------------------------------------------------------------------ rules and events
+
+    def _emit(self, event):
+        self.world.publish(event)
+        self.recorder.event(event)
+        self.alert_dispatcher.emit(event)
+
+    def _evaluate_rules(self, tracks, now):
+        for tid, name in self.rules.evaluate(tracks, now):
+            event = Event(
+                "zone_intrusion",
+                "ALERTE",
+                f"{tid} entered {name}",
+                track_id=tid,
+                details={"zone": name},
+            )
+            self._emit(event)
+            self.clip_buffer.trigger(tid)
+            log.warning(event.message)
+            self.arduino.command("BUZZER,1")
+        for tid, line_name, direction, crossing_time in self.rules.new_crossings:
+            self._emit(
+                Event(
                     "line_crossing",
                     "INFO",
                     f"{tid} crossed {line_name} ({direction})",
                     track_id=tid,
                     details={"line": line_name, "direction": direction, "time": crossing_time},
                 )
-                world.publish(event)
-                recorder.event(event)
-                alert_dispatcher.emit(event)
-            telemetry = arduino.telemetry or {}
-            heading = telemetry.get("heading_deg")
-            camera_pan = telemetry.get("pan_deg", pan_tilt.pan)
-            camera_tilt = telemetry.get("tilt_deg", pan_tilt.tilt)
-            heading_offset = (
-                cfg["camera_heading_offset_deg"]
-                if heading is None
-                else (heading - camera_pan + 90.0 + cfg["camera_heading_offset_deg"]) % 360.0
             )
-            pose = {
-                "pan_deg": camera_pan,
-                "tilt_deg": camera_tilt,
-                "heading_offset_deg": heading_offset,
-                "elevation_offset_deg": cfg["camera_elevation_offset_deg"],
-                "compass_heading_deg": heading,
-                "sensor_status": arduino.sensor_status,
-            }
-            rendered = overlay.render(
-                frame,
-                tracks,
-                [e.message for e in world.events[-3:]],
-                fps,
-                detector.latency_ms,
-                zones,
-                lines,
-                pois=pois,
-                status={
-                    "node_ok": True,
-                    "source_ok": True,
-                    "arduino_status": arduino.status,
-                    "arduino_sensor_status": arduino.sensor_status,
-                    "process_memory_mb": process_memory_mb(),
-                    "sweep": sweep_active,
-                    "compass_heading_deg": heading,
-                },
-                camera_fov=(cfg["camera_fov_h"], cfg["camera_fov_v"]),
-                camera_pose=pose,
+
+    # ------------------------------------------------------------------ rendering / output
+
+    def _camera_pose(self):
+        telemetry = self.arduino.telemetry or {}
+        heading = telemetry.get("heading_deg")
+        pan = telemetry.get("pan_deg", self.pan_tilt.pan)
+        tilt = telemetry.get("tilt_deg", self.pan_tilt.tilt)
+        offset = self.cfg["camera_heading_offset_deg"]
+        if heading is not None:
+            offset = (heading - pan + 90.0 + offset) % 360.0
+        return {
+            "pan_deg": pan,
+            "tilt_deg": tilt,
+            "heading_offset_deg": offset,
+            "elevation_offset_deg": self.cfg["camera_elevation_offset_deg"],
+            "compass_heading_deg": heading,
+            "sensor_status": self.arduino.sensor_status,
+        }
+
+    def _render(self, frame, tracks, fps, pose):
+        return self.overlay.render(
+            frame,
+            tracks,
+            [e.message for e in self.world.events[-3:]],
+            fps,
+            self.detector.latency_ms,
+            self.zones,
+            self.lines,
+            pois=self.pois,
+            status={
+                "node_ok": True,
+                "source_ok": True,
+                "arduino_status": self.arduino.status,
+                "arduino_sensor_status": self.arduino.sensor_status,
+                "process_memory_mb": process_memory_mb(),
+                "sweep": self.sweep_active,
+                "compass_heading_deg": pose["compass_heading_deg"],
+            },
+            camera_fov=(self.cfg["camera_fov_h"], self.cfg["camera_fov_v"]),
+            camera_pose=pose,
+        )
+
+    def _record_clips(self, frame, rendered):
+        annotated = self.cfg.get("recording_annotated", False)
+        completed = self.clip_buffer.push(rendered if annotated else frame)
+        if completed:
+            ident, clip_frames = completed
+            self.recorder.clip(clip_frames, ident)
+
+    def _publish_frame(self, frame, stamp, tracks, pose):
+        if not (self.publisher or self.node_publisher):
+            return
+        ok, encoded = cv2.imencode(".jpg", frame)
+        if not ok:
+            return
+        payload = {
+            "ts": stamp,
+            "source_id": getattr(self.source, "source_id", "unknown"),
+            "jpeg": encoded.tobytes(),
+        }
+        if self.publisher:
+            self.publisher.send("frame", payload)
+        if self.node_publisher:
+            payload.update(
+                {
+                    "tracks": [
+                        {
+                            "id": t.id,
+                            "label": t.label,
+                            "confidence": t.confidence,
+                            "box": t.box,
+                            "history": t.history,
+                        }
+                        for t in tracks
+                    ],
+                    "events": [
+                        {"type": e.type, "level": e.level, "message": e.message}
+                        for e in self.world.events[-5:]
+                    ],
+                    "locked": self.locked_target,
+                    "mode": self.overlay.mode,
+                    "zones": self.zones,
+                    "lines": self.lines,
+                    "pois": self.pois,
+                    "sweep_enabled": self.sweep_active,
+                    "camera_fov": [self.cfg["camera_fov_h"], self.cfg["camera_fov_v"]],
+                    "camera_pose": pose,
+                }
             )
-            clip_frame = rendered if cfg.get("recording_annotated", False) else frame
-            completed_clip = clip_buffer.push(clip_frame)
-            if completed_clip:
-                ident, clip_frames = completed_clip
-                recorder.clip(clip_frames, ident)
-            latency_total += detector.latency_ms
-            if publisher or node_publisher:
-                ok, encoded = cv2.imencode(".jpg", frame)
-                if ok:
-                    payload = {
-                        "ts": stamp,
-                        "source_id": getattr(source, "source_id", "unknown"),
-                        "jpeg": encoded.tobytes(),
-                    }
-                    if publisher:
-                        publisher.send("frame", payload)
-                    if node_publisher:
-                        payload["tracks"] = [
-                            {
-                                "id": track.id,
-                                "label": track.label,
-                                "confidence": track.confidence,
-                                "box": track.box,
-                                "history": track.history,
-                            }
-                            for track in tracks
-                        ]
-                        payload["events"] = [
-                            {"type": event.type, "level": event.level, "message": event.message}
-                            for event in world.events[-5:]
-                        ]
-                        payload["locked"] = locked_target
-                        payload["source_id"] = getattr(source, "source_id", "unknown")
-                        payload["mode"] = overlay.mode
-                        payload["zones"] = zones
-                        payload["lines"] = lines
-                        payload["pois"] = pois
-                        payload["sweep_enabled"] = sweep_active
-                        payload["camera_fov"] = [cfg["camera_fov_h"], cfg["camera_fov_v"]]
-                        payload["camera_pose"] = pose
-                        node_publisher.send("frame", payload)
-            count += 1
-            if hud:
-                key = hud.show(rendered)
-                if key in (ord("q"),):
-                    break
+            self.node_publisher.send("frame", payload)
+
+    # ------------------------------------------------------------------ main loop
+
+    def _handle_missing_frame(self):
+        """Source returned nothing: keep the Arduino link, commands and health alive."""
+        now = time.monotonic()
+        self.arduino.poll()
+        self._poll_commands(self.world.tracks, drain=True)
+        self._publish_health(now, 0.0, len(self.world.tracks), source_ok=False)
+
+    def _detect(self, frame):
+        use_ground_truth = getattr(self.args, "synthetic_ground_truth", False)
+        if use_ground_truth and isinstance(self.source, SyntheticSource):
+            return self.source.detections()
+        return self.detector.detect(frame)
+
+    def _process_frame(self, frame, stamp):
+        """Run one frame through the pipeline. Returns (rendered_frame, timestamp)."""
+        tracks = self.world.update_detections(self._detect(frame))
+        for track in tracks:
+            if track.missed == 0:
+                self.recorder.detection(track, time.time())
+
+        now = time.monotonic()
+        if now - self.last_heartbeat >= 1.0:
+            self.arduino.heartbeat()
+            self.last_heartbeat = now
+        self.arduino.poll()
+        fps = 1 / max(0.0001, now - self.last_frame)
+        self.last_frame = now
+        self._publish_health(now, fps, len(tracks), source_ok=True)
+
+        self._poll_commands(tracks)
+        self._drain_ui_commands(tracks)
+        self._sync_hud_lock()
+        self._update_control(tracks, frame, now)
+        self._evaluate_rules(tracks, now)
+
+        pose = self._camera_pose()
+        rendered = self._render(frame, tracks, fps, pose)
+        self._record_clips(frame, rendered)
+        self.latency_total += self.detector.latency_ms
+        self._publish_frame(frame, stamp, tracks, pose)
+        self.frame_count += 1
+        return rendered, now
+
+    def loop(self):
+        args = self.args
+        self._start_clock()
+        while not self.stop and (args.frames <= 0 or self.frame_count < args.frames):
+            frame, stamp = self.source.read()
+            if frame is None:
+                self._handle_missing_frame()
+                continue
+            rendered, now = self._process_frame(frame, stamp)
+            if self.hud and self.hud.show(rendered) == ord("q"):
+                break
             if args.realtime:
-                time.sleep(max(0, 1 / cfg["fps"] - (time.monotonic() - now)))
-        log.info("run stopped: frames=%d elapsed=%.1fs", count, time.monotonic() - start)
+                time.sleep(max(0, 1 / self.cfg["fps"] - (time.monotonic() - now)))
+        elapsed = time.monotonic() - self.started_at
+        log.info("run stopped: frames=%d elapsed=%.1fs", self.frame_count, elapsed)
         if getattr(args, "benchmark", False):
-            elapsed = max(0.001, time.monotonic() - start)
+            elapsed = max(0.001, elapsed)
             print(
-                f"frames={count} fps={count / elapsed:.2f} "
-                f"mean_inference_ms={latency_total / max(1, count):.3f}"
+                f"frames={self.frame_count} fps={self.frame_count / elapsed:.2f} "
+                f"mean_inference_ms={self.latency_total / max(1, self.frame_count):.3f}"
             )
-    finally:
-        partial_clip = clip_buffer.finish()
+
+    def close(self):
+        partial_clip = self.clip_buffer.finish()
         if partial_clip:
             ident, clip_frames = partial_clip
-            recorder.clip(clip_frames, ident)
-        source.close()
-        alert_dispatcher.close()
-        arduino.close()
-        if publisher:
-            publisher.close()
-        if node_publisher:
-            node_publisher.close()
-        if command_server:
-            command_server.close()
-        if hud:
+            self.recorder.clip(clip_frames, ident)
+        self.source.close()
+        self.alert_dispatcher.close()
+        self.arduino.close()
+        for component in (self.publisher, self.node_publisher, self.command_server):
+            if component:
+                component.close()
+        if self.hud:
             cv2.destroyAllWindows()
+
+
+def run(args):
+    cfg = load(args.config)
+    if getattr(args, "endpoint", None):
+        cfg["endpoint"] = args.endpoint
+        validate(cfg)
+    runtime = NodeRuntime(args, cfg)
+    runtime.install_signal_handlers()
+    try:
+        runtime.loop()
+    finally:
+        runtime.close()
     return 0
 
 
