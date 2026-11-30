@@ -17,7 +17,7 @@
   .\install_local.ps1 -RepoDir "C:\mon\sentinel" -Branch "ma-branche"
 #>
 param(
-    [string]$RepoDir = (Join-Path $HOME "sentinel-local"),
+    [string]$RepoDir = "",
     [string]$RepoUrl = "https://github.com/Beeple02/sentinel-local.git",
     [string]$Branch = "main",
     [switch]$SkipVenv,
@@ -59,7 +59,35 @@ try {
     $PyExe = $py[0]; $PyArgs = @(); if ($py.Count -gt 1) { $PyArgs = $py[1..($py.Count - 1)] }
     Write-Host "    git OK, python : $($py -join ' ')"
     
-    # ---------------------------------------------------------------- 2. Dépôt
+    # ---------------------------------------------------------------- 2. Détection automatique du dépôt
+    # Si RepoDir est vide, utiliser le dossier courant s'il contient .git
+    if ([string]::IsNullOrWhiteSpace($RepoDir)) {
+        $currentDir = Get-Location
+        if (Test-Path (Join-Path $currentDir ".git")) {
+            $RepoDir = $currentDir
+            Write-Host "    depot detecte automatiquement : $RepoDir" -ForegroundColor Gray
+        } else {
+            # Chercher un sous-dossier sentinel-local qui contient .git
+            $possibleDirs = @(
+                (Join-Path $currentDir "sentinel-local"),
+                (Join-Path $HOME "sentinel-local"), 
+                (Join-Path $HOME "Documents\sentinel-local")
+            )
+            foreach ($dir in $possibleDirs) {
+                if (Test-Path (Join-Path $dir ".git")) {
+                    $RepoDir = $dir
+                    Write-Host "    depot trouve : $RepoDir" -ForegroundColor Gray
+                    break
+                }
+            }
+            if ([string]::IsNullOrWhiteSpace($RepoDir)) {
+                # Par défaut: Documents\sentinel-local
+                $RepoDir = Join-Path $HOME "Documents\sentinel-local"
+                Write-Host "    depot par defaut : $RepoDir" -ForegroundColor Gray
+            }
+        }
+    }
+    
     Say "Depot : $RepoDir"
     if (-not (Test-Path (Join-Path $RepoDir ".git"))) {
         if ((Test-Path $RepoDir) -and (Get-ChildItem $RepoDir -Force | Select-Object -First 1)) {
@@ -99,22 +127,40 @@ try {
         Write-Host "    environnement virtuel deja present"
     }
     
-    # ---------------------------------------------------------------- 4. Dépendances (hors ligne de préférence)
+    # ---------------------------------------------------------------- 4. Dépendances
     if (-not $SkipDeps) {
-        Say "Installation des dependances (peut utiliser le cache pip local)"
+        Say "Installation des dependances"
+        
         if (Test-Path $VenvPy) {
-            # Mise à jour de pip (peut utiliser cache)
-            Exec $VenvPy @("-m", "pip", "install", "--upgrade", "pip", "-q")
-            
-            # Installation des dépendances principales hors ligne
-            # Le cache pip sera utilisé si disponible
+            # Mise à jour de pip
             try {
-                Exec $VenvPy @("-m", "pip", "install", "-e", ".", "-q", "--no-index", "--find-links", "./local_packages")
-                Write-Host "    dependances installees depuis cache local"
+                Exec $VenvPy @("-m", "pip", "install", "--upgrade", "pip", "-q")
+                Write-Host "    pip mis a jour"
             } catch {
-                Warn "Cache local non disponible, tentative avec internet desactivee"
-                Warn "Pour installer avec internet: .\install_local.ps1 -SkipDeps"
-                Warn "Puis manuellement: .venv\Scripts\python.exe -m pip install -e .[dev,onnx,arduino]"
+                Warn "Echec mise a jour pip, tentative de continuer..."
+            }
+            
+            # Essayer d'installer les dépendances (peut echouer hors ligne)
+            Say "Installation des packages Sentinel..."
+            try {
+                # Essayer d'abord avec cache pip (sans option spéciale)
+                Exec $VenvPy @("-m", "pip", "install", "-e", ".", "-q")
+                Write-Host "    dependances installees avec succes"
+            } catch {
+                Warn "⚠️  Installation echouee (pas de connexion internet ou cache pip vide)"
+                Warn ""
+                Warn "DEUX OPTIONS POUR CONTINUER:"
+                Warn ""
+                Warn "1. **Avec internet** (recommandé):"
+                Warn "   .venv\Scripts\python.exe -m pip install -e .[dev,onnx]"
+                Warn "   (Connectez-vous à internet puis lancez cette commande)"
+                Warn ""
+                Warn "2. **Sans internet** (pour tester seulement):"
+                Warn "   .\run_fast.ps1 --source synthetic"
+                Warn "   (Teste avec video synthetique, pas besoin de dépendances)"
+                Warn ""
+                Warn "Pour lancer les tests maintenant sans installation complete:"
+                Warn "   .\run_fast.ps1 --source synthetic --frames 50"
             }
         }
     }
