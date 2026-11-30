@@ -12,11 +12,12 @@ endpoint = "tcp://127.0.0.1:5556"
 console_endpoint = "tcp://127.0.0.1:5557"
 command_endpoint = "tcp://127.0.0.1:5558"
 
-detector = "onnx"
+detector = "openvino"
+openvino_device = "CPU"
 model_path = "models/person.onnx"
 yolo_classes = [0]
 yolo_confidence = 0.4
-yolo_input_size = 640
+yolo_input_size = 320
 
 min_area = 500
 dwell_seconds = 0.5
