@@ -1,0 +1,55 @@
+# Profil Hybrid: Motion detection (rapide) + YOLO vérification (précis)
+# Objectif: 15-20 FPS avec bonne reconnaissance personnes
+source = "0"
+width = 640
+height = 360                    # Hauteur réduite pour FPS amélioré
+fps = 25                        # Cible haute (atteindra ~15-20 avec hybride)
+recording = false
+data_dir = "data"
+headless = false
+minimal_hud = true              # HUD minimal pour FPS max
+
+endpoint = "tcp://127.0.0.1:5556"
+console_endpoint = "tcp://127.0.0.1:5557"
+command_endpoint = "tcp://127.0.0.1:5558"
+
+detector = "hybrid"             # ✅ Nouveau détecteur hybride
+min_area = 300                  # Seuil minimal pour motion detection
+
+# Paramètres hybrid detector
+yolo_confidence = 0.4           # Seuil confiance YOLO
+yolo_check_interval = 3         # Vérifier YOLO tous les 3 frames où motion détecté
+track_timeout = 15              # Garder tracking 15 frames après dernière vérification
+
+# Paramètres optionnels pour fallback
+onnx_fallback_to_motion = false # Pas besoin avec hybrid
+model_path = "yolov8n.pt"       # Modèle YOLO pour vérification
+yolo_nms_threshold = 0.5
+yolo_input_size = 320
+yolo_classes = [0]              # Classe 0 = person dans COCO
+
+dwell_seconds = 0.5
+cooldown_seconds = 5.0
+max_storage_mb = 512
+max_log_mb = 5
+log_backups = 1
+preroll_seconds = 2
+postroll_seconds = 1
+
+# Pan/tilt (optionnel pour drone)
+pan_tilt_limits = [10, 170]
+pan_tilt_max_rate = 35
+pan_tilt_kp = 0.35
+pan_tilt_ki = 0.015  
+pan_tilt_kd = 0.02
+
+sweep_enabled = false
+sweep_rate = 5.0
+sweep_command_interval = 0.5
+
+camera_fov_h = 70.0
+camera_fov_v = 43.0
+camera_heading_offset_deg = 0.0
+camera_elevation_offset_deg = 0.0
+
+recording_annotated = false

@@ -30,6 +30,7 @@ from .io.transport.zmq_pub import Publisher
 from .io.transport.zmq_sub import Subscriber
 from .ui.hud import HUD, TrackView
 from .ui.minimal_hud import MinimalHUD
+from .io.detectors import HybridDetector
 
 log = logging.getLogger("sentinel")
 
@@ -66,6 +67,16 @@ def _detector(cfg):
                     "onnx_fallback_to_motion = true to use MOG2 motion detection instead."
                 ) from exc
             log.warning("ONNX detector unavailable (%s); falling back to MOG2", exc)
+    elif cfg["detector"] == "hybrid":
+        # Hybrid detector: motion + YOLO verification
+        yolo_check_interval = cfg.get("yolo_check_interval", 3)
+        track_timeout = cfg.get("track_timeout", 10)
+        return HybridDetector(
+            min_area=cfg.get("min_area", 300),
+            yolo_confidence=cfg.get("yolo_confidence", 0.4),
+            yolo_check_interval=yolo_check_interval,
+            track_timeout=track_timeout,
+        )
     return MotionDetector(cfg["min_area"])
 
 
