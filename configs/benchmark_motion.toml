@@ -1,0 +1,44 @@
+# Configuration de benchmark pour le détecteur motion (baseline)
+source = "synthetic"
+width = 640
+height = 480
+fps = 30
+recording = false
+data_dir = "data"
+headless = true
+
+endpoint = "tcp://127.0.0.1:5556"
+console_endpoint = "tcp://127.0.0.1:5557"
+command_endpoint = "tcp://127.0.0.1:5558"
+
+detector = "motion"
+min_area = 500
+
+minimal_hud = false
+
+dwell_seconds = 0.5
+cooldown_seconds = 5.0
+
+max_storage_mb = 512
+max_log_mb = 5
+log_backups = 1
+preroll_seconds = 2
+postroll_seconds = 1
+
+pan_tilt_limits = [10, 170]
+pan_tilt_max_rate = 35
+pan_tilt_kp = 0.35
+pan_tilt_ki = 0.015  
+pan_tilt_kd = 0.02
+
+sweep_enabled = false
+sweep_rate = 5.0
+sweep_command_interval = 0.5
+
+camera_fov_h = 70.0
+camera_fov_v = 43.0
+camera_heading_offset_deg = 0.0
+camera_elevation_offset_deg = 0.0
+
+onnx_fallback_to_motion = false
+recording_annotated = false

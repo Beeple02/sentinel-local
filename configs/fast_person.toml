@@ -1,0 +1,66 @@
+# Configuration ultra-optimisée pour la détection de personnes avec FPS max
+# Détecteur léger YOLOv8, HUD minimal, résolution réduite
+
+source = "0"
+width = 640      # Résolution modérée pour équilibre performance/précision
+height = 480
+fps = 30         # FPS cible plus élevé
+recording = false
+data_dir = "data"
+headless = false
+minimal_hud = true  # HUD minimal pour économiser le rendu
+
+# Endpoints loopback uniquement
+endpoint = "tcp://127.0.0.1:5556"
+console_endpoint = "tcp://127.0.0.1:5557"
+command_endpoint = "tcp://127.0.0.1:5558"
+
+# Détecteur léger YOLOv8 (ultralytics) - plus rapide que ONNX Runtime
+detector = "light"
+model_path = "yolov8n.pt"  # Modèle nano - très léger
+yolo_confidence = 0.4
+yolo_nms_threshold = 0.5   # NMS plus permissif pour vitesse
+yolo_input_size = 320      # Résolution d'entrée réduite
+yolo_device = "cpu"        # "cpu" ou "cuda" si GPU disponible
+
+# Paramètres de tracking simplifiés
+min_area = 300             # Zone minimale réduite
+dwell_seconds = 0.3        # Dwell plus court pour réactivité
+cooldown_seconds = 3.0     # Cooldown réduit
+class_thresholds = { person = 0.4 }
+
+# Désactiver les fonctionnalités non essentielles pour la performance
+max_storage_mb = 512       # Limite de stockage réduite
+max_log_mb = 5             # Logs minimaux
+log_backups = 1
+preroll_seconds = 2        # Preroll réduit
+postroll_seconds = 1       # Postroll réduit
+
+# Pan/tilt désactivé par défaut (économise la bande série)
+pan_tilt_limits = [10, 170]
+pan_tilt_max_rate = 35
+pan_tilt_kp = 0.35
+pan_tilt_ki = 0.015  
+pan_tilt_kd = 0.02
+
+# Sweep désactivé par défaut
+sweep_enabled = false
+sweep_rate = 5.0
+sweep_command_interval = 0.5
+
+# Calibration caméra par défaut
+camera_fov_h = 70.0
+camera_fov_v = 43.0
+camera_heading_offset_deg = 0.0
+camera_elevation_offset_deg = 0.0
+
+# Zone de détection simple
+[[zones]]
+name = "detection-zone"
+polygon = [[50, 50], [590, 50], [590, 430], [50, 430]]
+dwell_seconds = 0.5
+cooldown_seconds = 10.0
+
+# Options de performance
+onnx_fallback_to_motion = false  # Pas de fallback pour garder YOLOv8
+recording_annotated = false      # Pas d'annotation dans les enregistrements
