@@ -99,8 +99,8 @@ def validate(config):
         raise ValueError(
             "area/storage/log limits must be positive; dwell/cooldown/backups cannot be negative"
         )
-    if config["detector"] not in ("motion", "onnx"):
-        raise ValueError("detector must be 'motion' or 'onnx'")
+    if config["detector"] not in ("motion", "onnx", "openvino", "light"):
+        raise ValueError("detector must be 'motion', 'onnx', 'openvino' or 'light'")
     if not isinstance(config.get("onnx_fallback_to_motion", False), bool):
         raise ValueError("onnx_fallback_to_motion must be a boolean")
     for key in (
