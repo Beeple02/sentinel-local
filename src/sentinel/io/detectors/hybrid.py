@@ -98,7 +98,7 @@ class HybridDetector:
             # Filter to only keep person detections that overlap with motion regions
             verified_detections = []
             for det in yolo_detections:
-                if det.class_name != "person":
+                if det.label != "person":
                     continue
                     
                 # Check if YOLO detection overlaps with any motion region

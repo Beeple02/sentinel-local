@@ -18,8 +18,8 @@ min_area = 300                  # Seuil minimal pour motion detection
 
 # Paramètres hybrid detector
 yolo_confidence = 0.4           # Seuil confiance YOLO
-yolo_check_interval = 3         # Vérifier YOLO tous les 3 frames où motion détecté
-track_timeout = 15              # Garder tracking 15 frames après dernière vérification
+yolo_check_interval = 89        # Vérifier YOLO tous les 89 frames où motion détecté (basé sur benchmark)
+track_timeout = 100             # Garder tracking 100 frames après dernière vérification (plus long)
 
 # Paramètres optionnels pour fallback
 onnx_fallback_to_motion = false # Pas besoin avec hybrid
