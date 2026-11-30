@@ -43,6 +43,12 @@ def _detector(cfg):
                 cfg["yolo_classes"],
             )
         except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            if not cfg.get("onnx_fallback_to_motion", False):
+                raise SystemExit(
+                    f"detector='onnx' requires a usable model: {exc}. "
+                    "Fetch it with scripts/get_models.py (see docs/person-detection.md) or set "
+                    "onnx_fallback_to_motion = true to use MOG2 motion detection instead."
+                ) from exc
             log.warning("ONNX detector unavailable (%s); falling back to MOG2", exc)
     return MotionDetector(cfg["min_area"])
 

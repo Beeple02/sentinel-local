@@ -30,6 +30,7 @@ DEFAULT = {
     "yolo_nms_threshold": 0.45,
     "yolo_input_size": 640,
     "yolo_classes": [0, 2, 3, 5, 7, 14, 15, 16],
+    "onnx_fallback_to_motion": False,
     "dwell_seconds": 0.5,
     "cooldown_seconds": 5,
     "max_storage_mb": 1024,
@@ -100,6 +101,8 @@ def validate(config):
         )
     if config["detector"] not in ("motion", "onnx"):
         raise ValueError("detector must be 'motion' or 'onnx'")
+    if not isinstance(config.get("onnx_fallback_to_motion", False), bool):
+        raise ValueError("onnx_fallback_to_motion must be a boolean")
     for key in (
         "camera_fov_h",
         "camera_fov_v",
