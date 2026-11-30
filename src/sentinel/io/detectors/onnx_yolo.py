@@ -1,4 +1,4 @@
-"""Optional ONNX YOLO adapter; expects a YOLOv8-style [1,84,8400] output."""
+"""Optional YOLO adapters (ONNX Runtime and OpenVINO); expect a YOLOv8-style [1,84,N] output."""
 
 import time
 from typing import ClassVar
@@ -24,20 +24,26 @@ class OnnxYoloDetector:
         if not Path(path).is_file():
             raise FileNotFoundError(
                 f"ONNX model not found at '{path}'. "
-                "Download it first (see docs/person-detection.md); the runtime never auto-downloads."
+                "Download it first (see the README); the runtime never auto-downloads."
             )
+        self.confidence = confidence
+        self.nms_threshold = nms_threshold
+        self.input_size = input_size
+        self.classes = set(classes) if classes else None
+        self.latency_ms = 0
+        self._load(path)
+
+    def _load(self, path):
         import onnxruntime as ort
 
         try:
             self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
         except Exception as exc:
             raise RuntimeError(f"Invalid or unreadable ONNX model at '{path}': {exc}") from exc
-        self.confidence = confidence
-        self.nms_threshold = nms_threshold
-        self.input_size = input_size
-        self.classes = set(classes) if classes else None
         self.input = self.session.get_inputs()[0].name
-        self.latency_ms = 0
+
+    def _infer(self, tensor):
+        return self.session.run(None, {self.input: tensor})[0]
 
     @staticmethod
     def _letterbox(frame, size):
@@ -60,7 +66,7 @@ class OnnxYoloDetector:
         size = self.input_size
         padded, scale = self._letterbox(frame, size)
         image = padded[:, :, ::-1].astype("float32") / 255
-        raw = self.session.run(None, {self.input: np.transpose(image, (2, 0, 1))[None]})[0]
+        raw = self._infer(np.transpose(image, (2, 0, 1))[None])
         if raw.ndim == 3 and raw.shape[2] != 4 + len(self.COCO):
             # YOLOv8-style [1, 4+nc, anchors]: transpose to [anchors, 4+nc].
             raw = raw[0].T
@@ -69,9 +75,7 @@ class OnnxYoloDetector:
             raw = raw[0]
             scores = raw[:, 4:5] * raw[:, 5:]
             best = scores.argmax(axis=1)
-            flat = np.column_stack(
-                [raw[:, :4], scores[np.arange(len(best)), best], best]
-            )
+            flat = np.column_stack([raw[:, :4], scores[np.arange(len(best)), best], best])
             raw = flat[flat[:, 4] >= self.confidence]
         candidates = {}
         for row in raw:
@@ -104,3 +108,46 @@ class OnnxYoloDetector:
                 result.append(Detection(x + bw / 2, y + bh / 2, bw, bh, score, label))
         self.latency_ms = (time.perf_counter() - t) * 1000
         return result
+
+
+class OpenVinoYoloDetector(OnnxYoloDetector):
+    """Same pre/post-processing, but inference runs through OpenVINO (Intel CPU / iGPU).
+
+    `device` is an OpenVINO device string: "AUTO", "CPU" or "GPU" (the Intel integrated GPU).
+    OpenVINO reads the .onnx file directly, so no separate export step is needed.
+    """
+
+    def __init__(
+        self,
+        path,
+        confidence=0.35,
+        nms_threshold=0.45,
+        input_size=640,
+        classes=None,
+        device="AUTO",
+    ):
+        self.device = device
+        super().__init__(path, confidence, nms_threshold, input_size, classes)
+
+    def _load(self, path):
+        import logging
+
+        import openvino as ov
+
+        try:
+            core = ov.Core()
+            model = core.read_model(str(path))
+            self.compiled = core.compile_model(model, self.device, {"PERFORMANCE_HINT": "LATENCY"})
+        except Exception as exc:
+            raise RuntimeError(
+                f"OpenVINO could not load '{path}' on device '{self.device}': {exc}"
+            ) from exc
+        self._output = self.compiled.output(0)
+        try:
+            used = self.compiled.get_property("EXECUTION_DEVICES")
+        except RuntimeError:
+            used = self.device
+        logging.getLogger("sentinel").info("OpenVINO detector running on: %s", used)
+
+    def _infer(self, tensor):
+        return self.compiled(tensor)[self._output]
