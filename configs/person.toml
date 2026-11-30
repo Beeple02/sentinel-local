@@ -1,0 +1,30 @@
+# Person detection profile: real webcam + pretrained ONNX YOLO detector.
+source = "0"
+width = 640
+height = 480
+fps = 15
+recording = false
+data_dir = "data"
+headless = false
+
+# Keep loopback endpoints and existing safety defaults.
+endpoint = "tcp://127.0.0.1:5556"
+console_endpoint = "tcp://127.0.0.1:5557"
+command_endpoint = "tcp://127.0.0.1:5558"
+
+detector = "onnx"
+model_path = "models/person.onnx"
+yolo_classes = [0]
+yolo_confidence = 0.4
+yolo_input_size = 640
+
+min_area = 500
+dwell_seconds = 0.5
+cooldown_seconds = 5
+class_thresholds = { person = 0.4 }
+
+[[zones]]
+name = "entry-zone"
+polygon = [[40, 40], [600, 40], [600, 440], [40, 440]]
+dwell_seconds = 1.0
+cooldown_seconds = 15.0
