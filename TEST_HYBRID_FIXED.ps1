@@ -40,8 +40,8 @@ if (-not (Test-Path "configs\hybrid_person.toml")) {
 Write-Host ""
 Write-Host "Configuration du detecteur hybride:" -ForegroundColor Cyan
 Write-Host "   - Motion detection: rapide (25+ FPS)" -ForegroundColor Gray
-Write-Host "   - YOLO verification: tous les 3 frames" -ForegroundColor Gray
-Write-Host "   - Tracking: 15 frames timeout" -ForegroundColor Gray
+Write-Host "   - YOLO verification: tous les 30 frames (CORRIGÉ)" -ForegroundColor Yellow
+Write-Host "   - Tracking: 20 frames timeout (CORRIGÉ pour éviter tracks gelés)" -ForegroundColor Yellow
 Write-Host "   - Objectif: 15-20 FPS avec reconnaissance personnes" -ForegroundColor Green
 Write-Host ""
 

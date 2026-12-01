@@ -164,6 +164,64 @@ class HybridDetector:
         
         return active_detections
     
+    def _motion_update_tracks(self, motion_regions) -> List[Detection]:
+        """Update existing tracks with motion information when no YOLO check."""
+        if not motion_regions:
+            return []
+        
+        current_time = self.frame_count
+        updated_tracks = {}
+        active_detections = []
+        
+        # For each existing track, try to find overlapping motion
+        for track_id, (track_det, last_seen, timeout) in self.tracks.items():
+            if timeout <= 0:
+                continue
+                
+            best_motion = None
+            best_overlap = 0
+            
+            for mx, my, mw, mh in motion_regions:
+                # Calculate overlap between track and motion region
+                track_left = track_det.x - track_det.width/2
+                track_right = track_det.x + track_det.width/2
+                track_top = track_det.y - track_det.height/2
+                track_bottom = track_det.y + track_det.height/2
+                
+                motion_left = mx
+                motion_right = mx + mw
+                motion_top = my
+                motion_bottom = my + mh
+                
+                overlap_x = max(0, min(track_right, motion_right) - max(track_left, motion_left))
+                overlap_y = max(0, min(track_bottom, motion_bottom) - max(track_top, motion_top))
+                overlap_area = overlap_x * overlap_y
+                
+                if overlap_area > best_overlap:
+                    best_overlap = overlap_area
+                    # Create new detection centered on motion region (optional: blend with track position)
+                    best_motion = Detection(
+                        mx + mw/2, my + mh/2,
+                        max(30, min(mw, track_det.width * 1.2)),  # Width with limits
+                        max(30, min(mh, track_det.height * 1.2)),  # Height with limits
+                        0.7,  # Confidence for motion-tracked detections
+                        "person"  # Keep as person since track was originally person
+                    )
+            
+            if best_motion:
+                # Update track with motion-refined position
+                updated_tracks[track_id] = (best_motion, current_time, timeout)
+                active_detections.append(best_motion)
+            else:
+                # Track still active but no motion evidence
+                updated_tracks[track_id] = (track_det, last_seen, timeout)
+                active_detections.append(track_det)
+        
+        # Apply updates
+        self.tracks.update(updated_tracks)
+        
+        return active_detections
+    
     def detect(self, frame) -> List[Detection]:
         """Main detection method combining motion + YOLO + tracking."""
         import cv2
@@ -185,7 +243,8 @@ class HybridDetector:
         need_yolo_check = (
             self.yolo_available and 
             motion_regions and 
-            (self.frame_count % self.yolo_check_interval == 0)
+            (self.frame_count % self.yolo_check_interval == 0) and
+            self.track_timeout > 0  # Only if we have active tracks or need new ones
         )
         
         if need_yolo_check:
@@ -199,17 +258,27 @@ class HybridDetector:
                 # No YOLO detections, return empty or motion-based
                 final_detections = []
         else:
-            # No YOLO check this frame, maintain existing tracks
-            final_detections = []
-            for track_id, (det, last_seen, timeout) in self.tracks.items():
-                if timeout > 0:
-                    final_detections.append(det)
+            # No YOLO check this frame, update existing tracks with motion info
+            if self.tracks:
+                # Try to update existing tracks with motion information
+                track_updates = self._motion_update_tracks(motion_regions)
+                if track_updates:
+                    final_detections = track_updates
+                else:
+                    # No tracks could be updated with motion
+                    final_detections = []
+                    for track_id, (det, last_seen, timeout) in self.tracks.items():
+                        if timeout > 0:
+                            final_detections.append(det)
+            else:
+                # No existing tracks
+                final_detections = []
             
-            # If we have motion but no tracks, create basic motion detections
-            if motion_regions and not final_detections:
+            # If we have motion but no person tracks, create basic motion detections
+            if motion_regions and not any(d.label == "person" for d in final_detections):
                 for x, y, w, h in motion_regions:
                     final_detections.append(
-                        Detection(x + w/2, y + h/2, w, h, 0.5, "motion")
+                        Detection(x + w/2, y + h/2, w, h, 0.3, "motion")
                     )
         
         self.latency_ms = (time.perf_counter() - start_time) * 1000
