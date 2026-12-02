@@ -37,3 +37,10 @@ dist/
 *.swp
 Thumbs.db
 Desktop.ini
+
+# Video files - too large for GitHub
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
