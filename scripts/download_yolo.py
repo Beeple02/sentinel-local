@@ -17,16 +17,16 @@ def download_yolov8n():
         # Vérifier que le fichier n'est pas vide
         file_size = output_path.stat().st_size
         if file_size > 1000000:  # > 1MB
-            print(f"✅ YOLOv8n téléchargé avec succès ({file_size/1024/1024:.1f} MB)")
+            print(f"[OK] YOLOv8n téléchargé avec succès ({file_size/1024/1024:.1f} MB)")
             print(f"Emplacement: {output_path.absolute()}")
             return True
         else:
-            print(f"⚠️  Fichier trop petit ({file_size} bytes), peut-être corrompu")
+            print(f"[WARN]  Fichier trop petit ({file_size} bytes), peut-être corrompu")
             output_path.unlink(missing_ok=True)
             return False
             
     except Exception as e:
-        print(f"❌ Erreur de téléchargement: {e}")
+        print(f"[ERROR] Erreur de téléchargement: {e}")
         return False
 
 def main():
@@ -43,7 +43,7 @@ def main():
     
     if Path("yolov8n.pt").exists():
         file_size = Path("yolov8n.pt").stat().st_size
-        print(f"✅ Modèle déjà présent: yolov8n.pt ({file_size/1024/1024:.1f} MB)")
+        print(f"[OK] Modèle déjà présent: yolov8n.pt ({file_size/1024/1024:.1f} MB)")
         print("Pas besoin de re-télécharger.")
         return True
     

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Supprime COMPLÈTEMENT Sentinel et réinstalle depuis zéro.
   
@@ -22,7 +22,7 @@ Write-Host ""
 
 # ----------------------------------------------------------------
 # 1. AVERTISSEMENT
-Write-Host "⚠️  ATTENTION: CETTE ACTION VA SUPPRIMER:" -ForegroundColor Yellow
+Write-Host "[WARN]  ATTENTION: CETTE ACTION VA SUPPRIMER:" -ForegroundColor Yellow
 Write-Host "   - Tous les fichiers Sentinel existants" -ForegroundColor Yellow
 Write-Host "   - Votre configuration personnelle" -ForegroundColor Yellow
 Write-Host "   - Les fichiers de données" -ForegroundColor Yellow
@@ -51,10 +51,10 @@ foreach ($loc in $locations) {
         Write-Host "   Suppression: $loc" -ForegroundColor Yellow
         try {
             Remove-Item -Recurse -Force $loc -ErrorAction Stop
-            Write-Host "   ✅ Supprimé" -ForegroundColor Green
+            Write-Host "   [OK] Supprimé" -ForegroundColor Green
             $deleted++
         } catch {
-            Write-Host "   ❌ Échec: $_" -ForegroundColor Red
+            Write-Host "   [ERROR] Échec: $_" -ForegroundColor Red
         }
     }
 }
@@ -103,7 +103,7 @@ Set-Location "C:\Users\$env:USERNAME\Documents"
 Write-Host "   Dossier: $(Get-Location)" -ForegroundColor Gray
 
 if (Test-Path "sentinel-local") {
-    Write-Host "   ❌ Dossier existe déjà (suppression échouée?)" -ForegroundColor Red
+    Write-Host "   [ERROR] Dossier existe déjà (suppression échouée?)" -ForegroundColor Red
     exit 1
 }
 
@@ -111,13 +111,13 @@ Write-Host "   Téléchargement en cours..." -ForegroundColor Gray
 try {
     git clone https://github.com/Beeple02/sentinel-local.git 2>&1 | Out-Null
     if (Test-Path "sentinel-local") {
-        Write-Host "   ✅ Téléchargement réussi" -ForegroundColor Green
+        Write-Host "   [OK] Téléchargement réussi" -ForegroundColor Green
     } else {
-        Write-Host "   ❌ Échec téléchargement" -ForegroundColor Red
+        Write-Host "   [ERROR] Échec téléchargement" -ForegroundColor Red
         exit 1
     }
 } catch {
-    Write-Host "   ❌ Erreur: $_" -ForegroundColor Red
+    Write-Host "   [ERROR] Erreur: $_" -ForegroundColor Red
     exit 1
 }
 
@@ -132,9 +132,9 @@ Write-Host "   Dossier: $(Get-Location)" -ForegroundColor Gray
 Write-Host "   Lancement install_local.ps1..." -ForegroundColor Gray
 try {
     .\install_local.ps1 -SkipDeps
-    Write-Host "   ✅ install_local.ps1 terminé" -ForegroundColor Green
+    Write-Host "   [OK] install_local.ps1 terminé" -ForegroundColor Green
 } catch {
-    Write-Host "   ⚠️  install_local.ps1 échoué (normal sans internet)" -ForegroundColor Yellow
+    Write-Host "   [WARN]  install_local.ps1 échoué (normal sans internet)" -ForegroundColor Yellow
 }
 
 # ----------------------------------------------------------------
@@ -144,7 +144,7 @@ Write-Host "5. INSTALLATION des dépendances..." -ForegroundColor Cyan
 
 $venvPy = ".venv\Scripts\python.exe"
 if (-not (Test-Path $venvPy)) {
-    Write-Host "   ❌ .venv introuvable" -ForegroundColor Red
+    Write-Host "   [ERROR] .venv introuvable" -ForegroundColor Red
     exit 1
 }
 
@@ -167,15 +167,15 @@ if ($choice -match "^[oO]") {
         Write-Host "   $($step[0])" -ForegroundColor Gray -NoNewline
         & $venvPy $step[1..($step.Length-1)] 2>&1 | Out-Null
         if ($LASTEXITCODE -eq 0) {
-            Write-Host " ✅" -ForegroundColor Green
+            Write-Host " [OK]" -ForegroundColor Green
         } else {
-            Write-Host " ❌" -ForegroundColor Red
+            Write-Host " [ERROR]" -ForegroundColor Red
         }
     }
     
-    Write-Host "   ✅ Dépendances installées" -ForegroundColor Green
+    Write-Host "   [OK] Dépendances installées" -ForegroundColor Green
 } else {
-    Write-Host "   ⚠️  Dépendances non installées" -ForegroundColor Yellow
+    Write-Host "   [WARN]  Dépendances non installées" -ForegroundColor Yellow
     Write-Host "   Vous pourrez utiliser --source synthetic seulement" -ForegroundColor Gray
 }
 
@@ -187,9 +187,9 @@ Write-Host "6. TESTS de fonctionnement..." -ForegroundColor Cyan
 Write-Host "   Test 1: Python..." -ForegroundColor Gray
 & $venvPy --version 2>&1
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "   ✅ Python OK" -ForegroundColor Green
+    Write-Host "   [OK] Python OK" -ForegroundColor Green
 } else {
-    Write-Host "   ❌ Python KO" -ForegroundColor Red
+    Write-Host "   [ERROR] Python KO" -ForegroundColor Red
 }
 
 Write-Host "   Test 2: Fichiers essentiels..." -ForegroundColor Gray
@@ -199,9 +199,9 @@ Write-Host "   Test 2: Fichiers essentiels..." -ForegroundColor Gray
     "run_fast.ps1"
 ) | ForEach-Object {
     if (Test-Path $_) {
-        Write-Host "   ✅ $_" -ForegroundColor Green
+        Write-Host "   [OK] $_" -ForegroundColor Green
     } else {
-        Write-Host "   ❌ $_ manquant" -ForegroundColor Red
+        Write-Host "   [ERROR] $_ manquant" -ForegroundColor Red
     }
 }
 
@@ -214,12 +214,12 @@ Write-Host "   Test garantis de fonctionner (source synthétique):" -ForegroundC
 try {
     & $venvPy -m sentinel.cli run --source synthetic --frames 30 --headless 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) {
-        Write-Host "   ✅ Test synthétique OK" -ForegroundColor Green
+        Write-Host "   [OK] Test synthétique OK" -ForegroundColor Green
     } else {
-        Write-Host "   ❌ Test échoué" -ForegroundColor Red
+        Write-Host "   [ERROR] Test échoué" -ForegroundColor Red
     }
 } catch {
-    Write-Host "   ❌ Erreur: $_" -ForegroundColor Red
+    Write-Host "   [ERROR] Erreur: $_" -ForegroundColor Red
 }
 
 # ----------------------------------------------------------------
@@ -230,7 +230,7 @@ Write-Host "  RÉINSTALLATION TERMINÉE!" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green
 Write-Host ""
 
-Write-Host "🎯 VOTRE SENTINEL EST PRÊT!" -ForegroundColor Cyan
+Write-Host "[TARGET] VOTRE SENTINEL EST PRÊT!" -ForegroundColor Cyan
 Write-Host ""
 
 Write-Host "COMMANDES À ESSAYER MAINTENANT:" -ForegroundColor Yellow
@@ -248,16 +248,16 @@ Write-Host "3. Test sans webcam:" -ForegroundColor White
 Write-Host "   .venv\Scripts\python.exe -m sentinel.cli run --source synthetic --frames 50" -ForegroundColor Gray
 
 Write-Host ""
-Write-Host "📁 VOTRE INSTALLATION:" -ForegroundColor Cyan
+Write-Host "[FOLDER] VOTRE INSTALLATION:" -ForegroundColor Cyan
 Write-Host "   Dossier: C:\Users\$env:USERNAME\Documents\sentinel-local" -ForegroundColor Gray
 
 Write-Host ""
-Write-Host "⚠️  EN CAS DE PROBLÈME:" -ForegroundColor Yellow
+Write-Host "[WARN]  EN CAS DE PROBLÈME:" -ForegroundColor Yellow
 Write-Host "   1. Utilisez --source synthetic pour tester" -ForegroundColor Gray
 Write-Host "   2. Essayez --source 1 si webcam 0 ne marche pas" -ForegroundColor Gray
 Write-Host "   3. Consultez SIMPLE_TUTORIAL.md pour aide" -ForegroundColor Gray
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Green
-Write-Host "  BONNE UTILISATION! 🚀" -ForegroundColor Green
+Write-Host "  BONNE UTILISATION! [START]" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green

@@ -849,7 +849,7 @@ class ComprehensiveBenchmark:
             else:
                 f.write("- Tous les modeles utilisent > 50% CPU en moyenne\n")
             
-            f.write("\n## 🔮 CONCLUSION\n\n")
+            f.write("\n## CONCLUSION\n\n")
             
             best_model = sorted_models[0][0] if sorted_models else "AUCUN"
             f.write(f"Le modele **{best_model.upper()}** offre le meilleur compromis performance/precision.\n\n")

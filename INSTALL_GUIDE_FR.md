@@ -1,11 +1,11 @@
 # Guide d'Installation et Utilisation de Sentinel - MODE LOCAL
 
-## 📋 **Principe de Fonctionnement**
+## [LIST] **Principe de Fonctionnement**
 - **Installation initiale**: Clone du dépôt + installation dépendances (une seule fois)
 - **Exécution normale**: 100% hors ligne - pas d'internet nécessaire
 - **Mises à jour**: Manuel uniquement quand VOUS décidez (`update_check.ps1`)
 
-## 🚀 **ÉTAPE 1: Installation Initiale**
+## [START] **ÉTAPE 1: Installation Initiale**
 
 ### Option A: Si vous n'avez PAS encore le dépôt
 ```powershell
@@ -38,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File .\install_local.ps1
 .\install_local.ps1 -SkipDeps
 ```
 
-## 🎯 **ÉTAPE 2: Premier Lancement**
+## [TARGET] **ÉTAPE 2: Premier Lancement**
 
 ```powershell
 cd sentinel-local
@@ -57,7 +57,7 @@ cd sentinel-local
 - HUD: Minimal (boîtes + trails seulement)
 - FPS cible: 25
 
-## 🔧 **ÉTAPE 3: Personnalisation**
+## [FIX] **ÉTAPE 3: Personnalisation**
 
 ### Créer votre propre profil:
 1. Copiez un profil existant:
@@ -80,7 +80,7 @@ minimal_hud = true     # HUD minimal = plus rapide
 .\.venv\Scripts\python.exe -m sentinel.cli run --config configs\ma_config.toml
 ```
 
-## 🔄 **ÉTAPE 4: Mises à Jour (MANUELLES SEULEMENT)**
+## [SYNC] **ÉTAPE 4: Mises à Jour (MANUELLES SEULEMENT)**
 
 ### Vérifier les mises à jour disponibles (sans appliquer):
 ```powershell
@@ -107,7 +107,7 @@ minimal_hud = true     # HUD minimal = plus rapide
 # 4. Met à jour les dépendances si nécessaire
 ```
 
-## 📊 **Profils Disponibles**
+## [METRICS] **Profils Disponibles**
 
 | Profil | Détecteur | Résolution | HUD | FPS | Usage |
 |--------|-----------|------------|-----|-----|-------|
@@ -116,7 +116,7 @@ minimal_hud = true     # HUD minimal = plus rapide
 | `laptop.toml` | Motion | 640x480 | Complet | 15-20 | Configuration standard |
 | `rpi.toml` | Motion | 320x240 | Complet | 15-25 | Raspberry Pi optimisé |
 
-## 🚨 **Dépannage**
+## [ALERT] **Dépannage**
 
 ### "ImportError: No module named 'sentinel'"
 ```powershell
@@ -148,7 +148,7 @@ minimal_hud = true     # HUD minimal = plus rapide
 .\.venv\Scripts\python.exe scripts\measure_cam.py
 ```
 
-## 🎮 **Commandes Rapides**
+## [DEMO] **Commandes Rapides**
 
 ```powershell
 # Lancement rapide
@@ -165,36 +165,36 @@ minimal_hud = true     # HUD minimal = plus rapide
 .\.venv\Scripts\python.exe scripts\benchmark_fps.py --config configs\fast_motion.toml --frames 100
 ```
 
-## 🔒 **Sécurité & Confidentialité**
+## [LOCK] **Sécurité & Confidentialité**
 
-✅ **Points positifs:**
+[OK] **Points positifs:**
 - Aucune connexion internet automatique
 - Toutes les données restent sur votre PC
 - Pas de téléchargement automatique de modèles
 - Mises à jour manuelles seulement quand VOUS décidez
 
-⚠️ **À savoir:**
+[WARN] **À savoir:**
 - `update_check.ps1` se connecte à GitHub QUAND vous le lancez
 - Si vous utilisez YOLO, le modèle se télécharge au premier lancement
 - Les vidéos sont enregistrées localement dans `data/`
 
-## 📝 **Fichiers Importants**
+## [NOTE] **Fichiers Importants**
 
 ```
 sentinel-local/
-├── install_local.ps1      # Installation initiale
-├── update_check.ps1       # Mises à jour manuelles
-├── run_fast.ps1          # Lancement rapide
-├── configs/              # Profiles de configuration
-│   ├── fast_motion.toml  # ✅ Profil recommandé
-│   └── person.toml       # Profil YOLO (besoin modèle)
-├── scripts/
-│   ├── benchmark_fps.py  # Test de performance
-│   └── measure_cam.py    # Test webcam
-└── data/                 # Données enregistrées
++-- install_local.ps1      # Installation initiale
++-- update_check.ps1       # Mises à jour manuelles
++-- run_fast.ps1          # Lancement rapide
++-- configs/              # Profiles de configuration
+|   +-- fast_motion.toml  # [OK] Profil recommandé
+|   +-- person.toml       # Profil YOLO (besoin modèle)
++-- scripts/
+|   +-- benchmark_fps.py  # Test de performance
+|   +-- measure_cam.py    # Test webcam
++-- data/                 # Données enregistrées
 ```
 
-## 🆘 **Support**
+## [SOS] **Support**
 
 Problèmes courants:
 1. **Git non installé**: `winget install Git.Git`
@@ -207,7 +207,7 @@ Remove-Item -Recurse -Force sentinel-local
 # Puis recommencer depuis l'Étape 1
 ```
 
-## ✅ **Checklist de Démarrage**
+## [OK] **Checklist de Démarrage**
 
 - [ ] Git installé (`git --version`)
 - [ ] Python 3.11+ installé (`python --version`)
@@ -216,4 +216,4 @@ Remove-Item -Recurse -Force sentinel-local
 - [ ] Webcam fonctionne
 - [ ] FPS > 20 (vérifier dans le HUD)
 
-**Bonne utilisation de Sentinel! 🎥**
+**Bonne utilisation de Sentinel! [VIDEO]**

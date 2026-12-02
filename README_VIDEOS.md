@@ -1,6 +1,6 @@
-# 🎬 VIDÉOS DE TEST SENTINEL
+# [VIDEO] VIDÉOS DE TEST SENTINEL
 
-## 📁 STRUCTURE
+## [FOLDER] STRUCTURE
 
 ### Sur GITHUB (dans le repo):
 - Code source et scripts
@@ -12,17 +12,17 @@
 - Vidéos MP4 originales (videos/)
 - Modèles .pt (trop volumineux)
 
-## 🚀 UTILISATION
+## [START] UTILISATION
 1. Place tes vidéos dans `.\videos\`
 2. Le système les trouve automatiquement
 3. Les vidéos ne seront pas commitées sur GitHub
 
-## 🔧 POUR LES TESTS
+## [FIX] POUR LES TESTS
 Le système de benchmark cherche automatiquement:
 83 - Les vidéos dans `videos/{nom}.mp4`
 - Les ground truth dans `datasets/ground_truth_v2/ostrich_v2_gt_{nom}.json`
 
-## ⚠️ IMPORTANT
+## [WARN] IMPORTANT
 Les vidéos MP4 sont trop volumineuses pour GitHub (>10MB chacune).
 Utilise le script `CLEAN_REINSTALL_FROM_GITHUB.ps1` pour:
 - Supprimer complètement l'installation actuelle

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Correction rapide pour les problèmes d'installation Sentinel.
 
@@ -23,9 +23,9 @@ function Exec([string]$exe, [string[]]$a) {
     return $true
 }
 
-Write-Host "════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  CORRECTION SENTINEL INSTALLATION" -ForegroundColor Cyan
-Write-Host "════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
 # ---------------------------------------------------------------- 1. Vérifier environnement
@@ -107,7 +107,7 @@ if ($choice -notmatch "^[nN]") {
     Write-Host "  d) Installation extras optionnels..."
     & $venvPy -m pip install pyzmq msgpack -q
     
-    Write-Host "  ✅ Dependances installees!" -ForegroundColor Green
+    Write-Host "  [OK] Dependances installees!" -ForegroundColor Green
 } else {
     Warn "  Saut installation dependances"
     Warn "  Vous pourrez seulement tester avec --source synthetic"
@@ -119,17 +119,17 @@ Info "4. Tests basiques"
 Write-Host "  Test 1: Python import..."
 & $venvPy -c "import sys; print(f'  Python {sys.version}')" 2>$null
 if ($?) {
-    Write-Host "  ✅ OK" -ForegroundColor Green
+    Write-Host "  [OK] OK" -ForegroundColor Green
 } else {
-    Warn "  ❌ Echec import Python"
+    Warn "  [ERROR] Echec import Python"
 }
 
 Write-Host "  Test 2: Module sentinel..."
-& $venvPy -c "import sentinel; print('  ✅ Module sentinel importe')" 2>$null
+& $venvPy -c "import sentinel; print('  [OK] Module sentinel importe')" 2>$null
 if ($?) {
-    Write-Host "  ✅ OK" -ForegroundColor Green
+    Write-Host "  [OK] OK" -ForegroundColor Green
 } else {
-    Warn "  ❌ Echec import sentinel"
+    Warn "  [ERROR] Echec import sentinel"
     Warn "  Probleme d'installation"
 }
 
@@ -164,9 +164,9 @@ minimal_hud = true
 
 # ---------------------------------------------------------------- 6. Problèmes courants
 Write-Host ""
-Write-Host "════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  PROBLEMES COURANTS & SOLUTIONS" -ForegroundColor Cyan
-Write-Host "════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
 
 Write-Host ""
 Write-Host "1. 'No module named sentinel'"
@@ -186,9 +186,9 @@ Write-Host "   Verifier dossier: cd $(Get-Location)" -ForegroundColor Gray
 
 # ---------------------------------------------------------------- 7. Dernière vérification
 Write-Host ""
-Write-Host "════════════════════════════════════════" -ForegroundColor Green
+Write-Host "========================================" -ForegroundColor Green
 Write-Host "  DERNIERE VERIFICATION" -ForegroundColor Green
-Write-Host "════════════════════════════════════════" -ForegroundColor Green
+Write-Host "========================================" -ForegroundColor Green
 
 $issues = 0
 if (-not (Test-Path $venvPy)) { Warn ".venv manquant"; $issues++ }
@@ -196,12 +196,12 @@ if (-not (Test-Path "src\sentinel\cli.py")) { Warn "src\ manquant"; $issues++ }
 if (-not (Test-Path "scripts\measure_cam.py")) { Warn "scripts\ manquant"; $issues++ }
 
 if ($issues -eq 0) {
-    Write-Host "✅ TOUT SEMBLE OK!" -ForegroundColor Green
+    Write-Host "[OK] TOUT SEMBLE OK!" -ForegroundColor Green
     Write-Host ""
     Write-Host "Pour demarrer:" -ForegroundColor Cyan
     Write-Host "  .\run_fast.ps1  --frames 100" -ForegroundColor White
 } else {
-    Warn "❌ $issues probleme(s) detecte(s)"
+    Warn "[ERROR] $issues probleme(s) detecte(s)"
     Write-Host ""
     Write-Host "Solution complete:" -ForegroundColor Yellow
     Write-Host "  1. Supprimer le dossier et recommencer:" -ForegroundColor Gray
@@ -215,6 +215,6 @@ if ($issues -eq 0) {
 }
 
 Write-Host ""
-Write-Host "════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  FIN DE CORRECTION" -ForegroundColor Cyan
-Write-Host "════════════════════════════════════════" -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan

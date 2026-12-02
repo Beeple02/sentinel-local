@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Correction des problèmes d'installation Sentinel en 1 clic.
   
@@ -25,12 +25,12 @@ Write-Host "   Dossier actuel: $currentDir" -ForegroundColor Gray
 # Vérifier si on est dans sentinel-local
 $isSentinel = Test-Path ".git" -and (Test-Path "src" -or Test-Path "scripts")
 if (-not $isSentinel) {
-    Write-Host "   ❌ Pas dans sentinel-local!" -ForegroundColor Red
+    Write-Host "   [ERROR] Pas dans sentinel-local!" -ForegroundColor Red
     Write-Host "   Solution: cd C:\Users\$env:USERNAME\Documents\sentinel-local" -ForegroundColor Yellow
     exit 1
 }
 
-Write-Host "   ✅ Dossier correct" -ForegroundColor Green
+Write-Host "   [OK] Dossier correct" -ForegroundColor Green
 
 # ----------------------------------------------------------------
 # 2. VÉRIFIER LES FICHIERS ESSENTIELS
@@ -48,9 +48,9 @@ $missingFiles = @()
 ) | ForEach-Object {
     if (-not (Test-Path $_)) {
         $missingFiles += $_
-        Write-Host "   ❌ $_ manquant" -ForegroundColor Red
+        Write-Host "   [ERROR] $_ manquant" -ForegroundColor Red
     } else {
-        Write-Host "   ✅ $_ présent" -ForegroundColor Gray
+        Write-Host "   [OK] $_ présent" -ForegroundColor Gray
     }
 }
 
@@ -66,7 +66,7 @@ fps = 25
 minimal_hud = true
 detector = "motion"
 "@ | Out-File -FilePath "configs\fast_motion.toml" -Encoding UTF8
-    Write-Host "   ✅ configs\fast_motion.toml créé" -ForegroundColor Green
+    Write-Host "   [OK] configs\fast_motion.toml créé" -ForegroundColor Green
 }
 
 # ----------------------------------------------------------------
@@ -76,7 +76,7 @@ Write-Host "3. Vérification environnement Python..." -ForegroundColor Yellow
 
 $venvPy = ".venv\Scripts\python.exe"
 if (-not (Test-Path $venvPy)) {
-    Write-Host "   ❌ .venv introuvable" -ForegroundColor Red
+    Write-Host "   [ERROR] .venv introuvable" -ForegroundColor Red
     Write-Host "   Création de .venv..." -ForegroundColor Yellow
     
     # Essayer différentes commandes Python
@@ -85,19 +85,19 @@ if (-not (Test-Path $venvPy)) {
     } elseif (Get-Command python -ErrorAction SilentlyContinue) {
         python -m venv .venv
     } else {
-        Write-Host "   ❌ Python non trouvé!" -ForegroundColor Red
+        Write-Host "   [ERROR] Python non trouvé!" -ForegroundColor Red
         Write-Host "   Installez Python: winget install Python.Python.3.11" -ForegroundColor Yellow
         exit 1
     }
     
     if (-not (Test-Path $venvPy)) {
-        Write-Host "   ❌ Échec création .venv" -ForegroundColor Red
+        Write-Host "   [ERROR] Échec création .venv" -ForegroundColor Red
         exit 1
     }
     
-    Write-Host "   ✅ .venv créé" -ForegroundColor Green
+    Write-Host "   [OK] .venv créé" -ForegroundColor Green
 } else {
-    Write-Host "   ✅ .venv présent" -ForegroundColor Green
+    Write-Host "   [OK] .venv présent" -ForegroundColor Green
 }
 
 # ----------------------------------------------------------------
@@ -107,9 +107,9 @@ Write-Host "4. Test Python de base..." -ForegroundColor Yellow
 
 & $venvPy --version 2>&1
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "   ✅ Python fonctionne" -ForegroundColor Green
+    Write-Host "   [OK] Python fonctionne" -ForegroundColor Green
 } else {
-    Write-Host "   ❌ Python défectueux" -ForegroundColor Red
+    Write-Host "   [ERROR] Python défectueux" -ForegroundColor Red
     Write-Host "   Recréer .venv: Remove-Item -Recurse -Force .venv" -ForegroundColor Yellow
     exit 1
 }
@@ -119,14 +119,14 @@ if ($LASTEXITCODE -eq 0) {
 Write-Host ""
 Write-Host "5. Correction des commandes erronées..." -ForegroundColor Yellow
 
-# Commande 1: copy configs\benchmark_motion.toml → CORRIGÉ
+# Commande 1: copy configs\benchmark_motion.toml -> CORRIGÉ
 if (Test-Path "configs\benchmark_motion.toml") {
-    Write-Host "   ✅ benchmark_motion.toml existe BIEN" -ForegroundColor Green
+    Write-Host "   [OK] benchmark_motion.toml existe BIEN" -ForegroundColor Green
     Write-Host "   Commande correcte:" -ForegroundColor Gray
     Write-Host "     copy configs\benchmark_motion.toml configs\ma_webcam.toml" -ForegroundColor White
 }
 
-# Commande 2: Script test_final.ps1 → CORRIGÉ
+# Commande 2: Script test_final.ps1 -> CORRIGÉ
 Write-Host ""
 Write-Host "   Création script correct..." -ForegroundColor Gray
 @"
@@ -137,14 +137,14 @@ param([Parameter(ValueFromRemainingArguments = `$true)]`$Rest)
 
 `$py = ".venv\Scripts\python.exe"
 if (-not (Test-Path `$py)) {
-    Write-Host "❌ .venv introuvable" -ForegroundColor Red
+    Write-Host "[ERROR] .venv introuvable" -ForegroundColor Red
     exit 1
 }
 
 & `$py -m sentinel.cli run --config configs\fast_motion.toml @Rest
 "@ | Out-File -FilePath ".\test_correct.ps1" -Encoding UTF8
 
-Write-Host "   ✅ test_correct.ps1 créé" -ForegroundColor Green
+Write-Host "   [OK] test_correct.ps1 créé" -ForegroundColor Green
 
 # ----------------------------------------------------------------
 # 6. CRÉER UN GUIDE DE COMMANDES CORRECTES
@@ -191,9 +191,9 @@ if ($choice -notmatch "^[nN]") {
     Write-Host "   c) Installation Sentinel..." -ForegroundColor Gray
     & $venvPy -m pip install -e . -q
     
-    Write-Host "   ✅ Dépendances installées" -ForegroundColor Green
+    Write-Host "   [OK] Dépendances installées" -ForegroundColor Green
 } else {
-    Write-Host "   ⚠️  Dépendances non installées" -ForegroundColor Yellow
+    Write-Host "   [WARN]  Dépendances non installées" -ForegroundColor Yellow
     Write-Host "   Vous pourrez seulement tester avec --source synthetic" -ForegroundColor Gray
 }
 
@@ -205,17 +205,17 @@ Write-Host "8. Test final rapide..." -ForegroundColor Cyan
 Write-Host "   Test 1: Vérification Python..." -ForegroundColor Gray
 $ver = & $venvPy -c "import sys; print(f'Python {sys.version_info.major}.{sys.version_info.minor}')" 2>&1
 if ($?) {
-    Write-Host "   ✅ $ver" -ForegroundColor Green
+    Write-Host "   [OK] $ver" -ForegroundColor Green
 } else {
-    Write-Host "   ❌ Échec Python" -ForegroundColor Red
+    Write-Host "   [ERROR] Échec Python" -ForegroundColor Red
 }
 
 Write-Host "   Test 2: Vérification modules..." -ForegroundColor Gray
-& $venvPy -c "import numpy; import cv2; print('✅ NumPy + OpenCV OK')" 2>&1
+& $venvPy -c "import numpy; import cv2; print('[OK] NumPy + OpenCV OK')" 2>&1
 if ($?) {
-    Write-Host "   ✅ Modules de base OK" -ForegroundColor Green
+    Write-Host "   [OK] Modules de base OK" -ForegroundColor Green
 } else {
-    Write-Host "   ⚠️  Modules manquants (testez avec --source synthetic)" -ForegroundColor Yellow
+    Write-Host "   [WARN]  Modules manquants (testez avec --source synthetic)" -ForegroundColor Yellow
 }
 
 # ----------------------------------------------------------------
@@ -226,14 +226,14 @@ Write-Host "  RÉSUMÉ DES CORRECTIONS" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green
 
 Write-Host ""
-Write-Host "✅ Problèmes résolus :" -ForegroundColor Green
+Write-Host "[OK] Problèmes résolus :" -ForegroundColor Green
 Write-Host "   1. Détection automatique du dossier" -ForegroundColor Gray
 Write-Host "   2. Commandes corrigées (plus d'erreurs copy)" -ForegroundColor Gray
 Write-Host "   3. Scripts créés avec chemins corrects" -ForegroundColor Gray
 Write-Host "   4. fast_motion.toml vérifié/créé" -ForegroundColor Gray
 
 Write-Host ""
-Write-Host "🚀 Commandes à tester MAINTENANT :" -ForegroundColor Cyan
+Write-Host "[START] Commandes à tester MAINTENANT :" -ForegroundColor Cyan
 Write-Host ""
 Write-Host "1. Test webcam :" -ForegroundColor White
 Write-Host "   .venv\Scripts\python.exe scripts\measure_cam.py" -ForegroundColor Gray
@@ -247,16 +247,16 @@ Write-Host "3. Test avec profil :" -ForegroundColor White
 Write-Host "   .\test_correct.ps1 --frames 100" -ForegroundColor Gray
 
 Write-Host ""
-Write-Host "⚠️  Si problèmes persistants :" -ForegroundColor Yellow
+Write-Host "[WARN]  Si problèmes persistants :" -ForegroundColor Yellow
 Write-Host "   - Vérifiez que vous êtes dans sentinel-local" -ForegroundColor Gray
 Write-Host "   - Vérifiez que .venv existe" -ForegroundColor Gray
 Write-Host "   - Essayez avec --source synthetic d'abord" -ForegroundColor Gray
 
 Write-Host ""
-Write-Host "📄 Fichiers de diagnostic créés :" -ForegroundColor Cyan
+Write-Host "[FILE] Fichiers de diagnostic créés :" -ForegroundColor Cyan
 Write-Host "   - TROUBLESHOOTING_GUIDE.md (guide complet)" -ForegroundColor Gray
 Write-Host "   - test_correct.ps1 (script corrigé)" -ForegroundColor Gray
 
 Write-Host ""
-Write-Host "🎉 Correction terminée !" -ForegroundColor Green
+Write-Host "[DONE] Correction terminée !" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Green

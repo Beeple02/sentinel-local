@@ -1,6 +1,6 @@
 # Résumé des Changements - Optimisation Sentinel
 
-## 📋 **Fichiers à AJOUTER sur GitHub**
+## [LIST] **Fichiers à AJOUTER sur GitHub**
 
 ### 1. **Nouveaux Détecteurs**
 ```
@@ -34,7 +34,7 @@ README_SIMPLE.md                   # Version simplifiée
 CHANGES_SUMMARY.md                 # Ce fichier
 ```
 
-## 📝 **Fichiers à MODIFIER sur GitHub**
+## [NOTE] **Fichiers à MODIFIER sur GitHub**
 
 ### 1. **Ajout dépendances**
 ```
@@ -52,7 +52,7 @@ src/sentinel/config.py             # Ajout "light" comme détecteur valide
 configs/person.toml                # Changé à OpenVINO + 320px input size
 ```
 
-## 🎯 **Guide Étape par Étape Après Ajout des Fichiers**
+## [TARGET] **Guide Étape par Étape Après Ajout des Fichiers**
 
 ### **ÉTAPE 1: Cloner le repo (première fois)**
 ```powershell
@@ -97,7 +97,7 @@ powershell -ExecutionPolicy Bypass -File .\install_local.ps1
 .\update_check.ps1 -Apply
 ```
 
-## 🔧 **Personnalisation Rapide**
+## [FIX] **Personnalisation Rapide**
 
 ### Créer votre profil:
 ```powershell
@@ -110,35 +110,35 @@ source = "0"                    # Webcam index
 width = 640                     # Largeur
 height = 360                    # Hauteur réduite = + FPS  
 fps = 25                        # FPS cible
-minimal_hud = true              # ✅ HUD minimal pour FPS max
+minimal_hud = true              # [OK] HUD minimal pour FPS max
 # minimal_hud = false           # HUD complet (plus beau, moins FPS)
 ```
 
-## 📊 **Ce que vous obtenez**
+## [METRICS] **Ce que vous obtenez**
 
 ### **Pour l'utilisateur:**
-1. ✅ Installation one-shot avec `install_local.ps1`
-2. ✅ Lancement rapide avec `run_fast.ps1` 
-3. ✅ HUD minimal (boîtes + trails seulement) - optionnel
-4. ✅ 25-30 FPS avec motion detection
-5. ✅ Contrôle TOTAL sur les connexions internet
-6. ✅ Mises à jour manuelles uniquement avec `update_check.ps1`
+1. [OK] Installation one-shot avec `install_local.ps1`
+2. [OK] Lancement rapide avec `run_fast.ps1`
+3. [OK] HUD minimal (boîtes + trails seulement) - optionnel
+4. [OK] 25-30 FPS avec motion detection
+5. [OK] Contrôle TOTAL sur les connexions internet
+6. [OK] Mises à jour manuelles uniquement avec `update_check.ps1`
 
 ### **Améliorations techniques:**
-1. ✅ Nouveau détecteur YOLOv8 light (optionnel)
-2. ✅ HUD minimal économise 30% de temps de rendu
-3. ✅ Scripts de benchmark pour mesurer les perfs
-4. ✅ Profil fast_motion pré-optimisé
-5. ✅ Support pour branche "perf-openvino" ou custom
+1. [OK] Nouveau détecteur YOLOv8 light (optionnel)
+2. [OK] HUD minimal économise 30% de temps de rendu
+3. [OK] Scripts de benchmark pour mesurer les perfs
+4. [OK] Profil fast_motion pré-optimisé
+5. [OK] Support pour branche "perf-openvino" ou custom
 
-## 🚨 **Points Importants**
+## [ALERT] **Points Importants**
 
 1. **Internet est optionnel**: Fonctionne 100% hors ligne
 2. **Mises à jour manuelles**: `update_check.ps1` SEULEMENT quand vous voulez
 3. **Deux HUD disponibles**: Complet (`minimal_hud = false`) ou Minimal (`minimal_hud = true`)
 4. **Motion detection recommandée**: 25-30 FPS vs 3-5 FPS avec YOLO
 
-## 📞 **Support**
+## [CONTACT] **Support**
 
 - **Guide complet**: `INSTALL_GUIDE_FR.md`
 - **README simple**: `README_SIMPLE.md`
@@ -152,4 +152,4 @@ minimal_hud = true              # ✅ HUD minimal pour FPS max
 2. Lancer avec `run_fast.ps1` (hors ligne)
 3. Mettre à jour avec `update_check.ps1` (seulement quand ils veulent)
 
-**Contrôle utilisateur MAXIMAL, performance MAXIMALE.** 🚀
+**Contrôle utilisateur MAXIMAL, performance MAXIMALE.** [START]

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Vérifie manuellement les mises à jour sur GitHub (se connecte à internet UNIQUEMENT quand lancé).
 
@@ -46,8 +46,10 @@ $currentBranch = (git branch --show-current 2>$null)
 if (-not $currentBranch) {
     $currentBranch = "(pas de branche)"
 }
-$shortCommit = (git rev-parse --short HEAD 2>$null) ?? "?"
-$commitDate = (git log -1 --format=%cd --date=short 2>$null) ?? "?"
+$shortCommit = git rev-parse --short HEAD 2>$null
+if (-not $shortCommit) { $shortCommit = "?" }
+$commitDate = git log -1 --format=%cd --date=short 2>$null
+if (-not $commitDate) { $commitDate = "?" }
 $dirty = [bool](git status --porcelain 2>$null)
 
 Write-Host "    Branche    : $currentBranch"
@@ -102,8 +104,12 @@ $mainUpdates = $null
 git rev-parse --verify --quiet "origin/$currentBranch" *> $null
 if ($LASTEXITCODE -eq 0) {
     # Comparer local vs remote
-    $behind = [int](git rev-list --count "HEAD..origin/$currentBranch" 2>$null) ?? 0
-    $ahead = [int](git rev-list --count "origin/$currentBranch..HEAD" 2>$null) ?? 0
+    $behind = 0
+    $behindOutput = git rev-list --count "HEAD..origin/$currentBranch" 2>$null
+    if ($behindOutput) { $behind = [int]$behindOutput }
+    $ahead = 0
+    $aheadOutput = git rev-list --count "origin/$currentBranch..HEAD" 2>$null
+    if ($aheadOutput) { $ahead = [int]$aheadOutput }
     
     if ($behind -eq 0 -and $ahead -eq 0) {
         Info "A jour avec origin/$currentBranch."
@@ -130,7 +136,9 @@ if ($LASTEXITCODE -eq 0) {
 if ($currentBranch -ne "main") {
     git rev-parse --verify --quiet "origin/main" *> $null
     if ($LASTEXITCODE -eq 0) {
-        $newMain = [int](git rev-list --count "HEAD..origin/main" 2>$null) ?? 0
+        $newMain = 0
+        $newMainOutput = git rev-list --count "HEAD..origin/main" 2>$null
+        if ($newMainOutput) { $newMain = [int]$newMainOutput }
         if ($newMain -gt 0) {
             $mainUpdates = $newMain
             Info "origin/main a $newMain commit(s) que ta branche n'a pas:"
@@ -147,13 +155,13 @@ if ($currentBranch -ne "main") {
 # ---------------------------------------------------------------- 5. Application des mises à jour
 if (-not $updatesAvailable -and -not $mainUpdates) {
     Write-Host ""
-    Say "✅ Rien a mettre a jour."
+    Say "[OK] Rien a mettre a jour."
     exit 0
 }
 
 if (-not $Apply) {
     Write-Host ""
-    Say "📋 RESUMÉ DES MISES À JOUR DISPONIBLES:"
+    Say "[LIST] RESUMÉ DES MISES À JOUR DISPONIBLES:"
     if ($branchUpdates) {
         Write-Host "    • $branchUpdates update(s) sur origin/$currentBranch"
     }
@@ -172,7 +180,7 @@ if (-not $Apply) {
 
 # ---------------------------------------------------------------- 6. APPLY maintenant
 Write-Host ""
-Say "⚠️  APPLICATION DES MISES À JOUR..."
+Say "[WARN]  APPLICATION DES MISES À JOUR..."
 
 $updated = $false
 
@@ -193,7 +201,7 @@ if ($branchUpdates -and $branchUpdates -gt 0) {
             Warn "Puis: git merge --abort pour annuler"
         } else {
             $updated = $true
-            Info "✅ Fusion reussie."
+            Info "[OK] Fusion reussie."
             
             # Mettre à jour les dépendances si pyproject.toml a changé
             if ($depsChanged) {
@@ -202,9 +210,9 @@ if ($branchUpdates -and $branchUpdates -gt 0) {
                 if (Test-Path $venvPy) {
                     & $venvPy -m pip install -e ".[dev,onnx,arduino]" -q 2>$null
                     if ($LASTEXITCODE -eq 0) {
-                        Info "✅ Dependances mises a jour."
+                        Info "[OK] Dependances mises a jour."
                     } else {
-                        Warn "⚠️  Echec mise a jour dependances. Verifiez manuellement."
+                        Warn "[WARN]  Echec mise a jour dependances. Verifiez manuellement."
                     }
                 }
             }
@@ -224,7 +232,7 @@ if ($mainUpdates -and $mainUpdates -gt 0) {
             git merge origin/main --no-ff
             if ($LASTEXITCODE -eq 0) {
                 $updated = $true
-                Info "✅ origin/main fusionne."
+                Info "[OK] origin/main fusionne."
                 
                 # Tester après merge
                 Say "Test apres merge..."
@@ -232,7 +240,7 @@ if ($mainUpdates -and $mainUpdates -gt 0) {
                 if (Test-Path $venvPy) {
                     & $venvPy -m pytest -q 2>$null
                     if ($LASTEXITCODE -ne 0) {
-                        Warn "⚠️  Tests echouent apres merge. Verifiez les changements."
+                        Warn "[WARN]  Tests echouent apres merge. Verifiez les changements."
                     }
                 }
             }
@@ -244,7 +252,7 @@ if ($mainUpdates -and $mainUpdates -gt 0) {
 
 if ($updated) {
     Write-Host ""
-    Say "✅ MISE À JOUR TERMINÉE"
+    Say "[OK] MISE À JOUR TERMINÉE"
     
     # Nouvelle info commit
     $newShort = git rev-parse --short HEAD 2>$null
@@ -258,7 +266,7 @@ if ($updated) {
     Write-Host "    3. Si probleme: git reset --hard HEAD~1 (annule dernier merge)"
 } else {
     Write-Host ""
-    Say "❌ AUCUNE MISE À JOUR APPLIQUÉE"
+    Say "[ERROR] AUCUNE MISE À JOUR APPLIQUÉE"
     Write-Host "    Raisons possibles:"
     Write-Host "    - Conflits de fusion"
     Write-Host "    - Modifications locales non commitées"

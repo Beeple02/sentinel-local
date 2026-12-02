@@ -1,14 +1,14 @@
-# 🎯 RECOMMENDATION MVP : VOTRE HARDWARE VS EXIGENCES
+# [TARGET] RECOMMENDATION MVP : VOTRE HARDWARE VS EXIGENCES
 
-## 📊 VOS RÉSULTATS DE BENCHMARK
+## [METRICS] VOS RÉSULTATS DE BENCHMARK
 
 | Détecteur | FPS Moyen | Temps/frame | Usage CPU | Recommandation |
 |-----------|-----------|-------------|-----------|----------------|
-| **Motion-only** | 100 FPS | 10 ms | Faible | ✅ EXCELLENT pour vitesse |
-| **Hybrid (YOLO+motion)** | 4.7 FPS | 211 ms | Élevé | ❌ TROP LENT pour drone |
-| **YOLO-only** | ~1 FPS | 1000+ ms | Très élevé | ❌ INUTILISABLE temps réel |
+| **Motion-only** | 100 FPS | 10 ms | Faible | [OK] EXCELLENT pour vitesse |
+| **Hybrid (YOLO+motion)** | 4.7 FPS | 211 ms | Élevé | [ERROR] TROP LENT pour drone |
+| **YOLO-only** | ~1 FPS | 1000+ ms | Très élevé | [ERROR] INUTILISABLE temps réel |
 
-## 🔍 PROBLÈME IDENTIFIÉ
+## [SEARCH] PROBLÈME IDENTIFIÉ
 
 **Votre hardware (probablement CPU Intel basse consommation) :**
  Magnus
@@ -16,17 +16,17 @@
 - Premier chargement YOLO : **8-9 secondes** (bloque le démarrage)
 - Détection motion : **10-15 ms** (parfait)
 
-## 🚀 3 OPTIONS POUR VOTRE DRONE MVP
+## [START] 3 OPTIONS POUR VOTRE DRONE MVP
 
 ### OPTION 1 : MOTION-ONLY (RECOMMANDÉ POUR MVP)
 ```
-✅ Avantages:
+[OK] Avantages:
 - 25-30 FPS GARANTI
 - Simple, fiable
 - Pas besoin de modèle lourd
 - Fonctionne sur TOUT hardware
 
-❌ Limitations:
+[ERROR] Limitations:
 - "Quelque chose bouge" vs "C'est une personne"
 - Faux positifs (ombres, feuilles)
 ```
@@ -35,17 +35,17 @@
 ```powershell
 # Utilisez fast_motion.toml
 .\run_fast.ps1 --frames 200
-# → 25-30 FPS garantis
+# -> 25-30 FPS garantis
 ```
 
 ### OPTION 2 : HYBRIDE OPTIMISÉ (COMPROMIS)
 ```
-✅ Avantages:
+[OK] Avantages:
 - Motion: 25 FPS baseline  
 - YOLO: vérification occasionnelle
 - Meilleure précision que motion-only
 
-❌ Limitations:
+[ERROR] Limitations:
 - 15 FPS max sur votre hardware
 - Complexité accrue
 ```
@@ -55,23 +55,23 @@
 # Dans hybrid_person.toml
 yolo_check_interval = 30      # YOLO 1× toutes les 30 frames
 track_timeout = 60            # Tracking long
-# → Résultat: ~15-20 FPS
+# -> Résultat: ~15-20 FPS
 ```
 
 ### OPTION 3 : HARDWARE DÉDIÉ (INVESTISSEMENT)
 ```
-✅ Google Coral TPU (~$60):
+[OK] Google Coral TPU (~$60):
 - YOLO à 30 FPS complet
 - Très faible consommation
 - Plug & play
 
-✅ NVIDIA Jetson Nano (~$100):
+[OK] NVIDIA Jetson Nano (~$100):
 - YOLO à 15-20 FPS avec TensorRT  
 - GPU intégré
 - Bon pour développement
 ```
 
-## 🎯 RECOMMANDATION FINALE
+## [TARGET] RECOMMANDATION FINALE
 
 ### **PHASE 1 (2-4 semaines) : MVP MOTION-ONLY**
 ```powershell
@@ -81,7 +81,7 @@ track_timeout = 60            # Tracking long
 # Hardware: Votre PC actuel
 
 .\run_fast.ps1 --config configs\fast_motion.toml --frames 0
-# → Surveillance continue à 25-30 FPS
+# -> Surveillance continue à 25-30 FPS
 ```
 
 ### **PHASE 2 (1-2 mois) : AJOUTER YOLO AVEC CORAL TPU**
@@ -104,13 +104,13 @@ pip install pycoral
 # Réduction faux positifs urbains
 ```
 
-## 📋 PLAN D'ACTION IMMÉDIAT
+## [LIST] PLAN D'ACTION IMMÉDIAT
 
 ### **JOUR 1 : VALIDER MOTION-ONLY**
 ```powershell
 # 1. Test motion-only sur drone réel
 .\run_fast.ps1 --frames 300
-# → Vérifier: FPS > 25? Détection mouvement OK?
+# -> Vérifier: FPS > 25? Détection mouvement OK?
 
 # 2. Configuration zones
 # Éditer configs\fast_motion.toml
@@ -123,18 +123,18 @@ pip install pycoral
 - **Alertes utiles?** (mouvement = suffisant?)
 
 ### **MOIS 1 : DÉCISION INVESTISSEMENT**
-- **Si motion-only suffisant** → Continuer, optimiser
-- **Si besoin reconnaissance personnes** → Acheter Coral TPU
-- **Si budget serré** → Tester hybrid avec `yolo_check_interval = 50`
+- **Si motion-only suffisant** -> Continuer, optimiser
+- **Si besoin reconnaissance personnes** -> Acheter Coral TPU
+- **Si budget serré** -> Tester hybrid avec `yolo_check_interval = 50`
 
-## 💡 CONSEILS POUR DRONE 1-2.5m
+## [IDEA] CONSEILS POUR DRONE 1-2.5m
 
 1. **Hauteur fixe** = détection cohérente
 2. **Motion detection** excellente à cette altitude
 3. **Zones d'exclusion** pour faux positifs (arbres, routes)
 4. **Sensibilité réglable** selon environnement
 
-## 🚨 RÉALITÉ TECHNIQUE
+## [ALERT] RÉALITÉ TECHNIQUE
 
 **Votre hardware actuel NE PEUT PAS :**
 - Faire du YOLO en temps réel (> 15 FPS)
@@ -147,7 +147,7 @@ pip install pycoral
 - Détecter intrusion basique
 - Fonctionner hors ligne
 
-## ✅ COMMANDES À EXÉCUTER MAINTENANT
+## [OK] COMMANDES À EXÉCUTER MAINTENANT
 
 ```powershell
 # 1. Tester motion-only performance réelle
@@ -163,21 +163,21 @@ pip install pycoral
 # pour votre cas d'usage drone
 ```
 
-## 🎯 CONCLUSION
+## [TARGET] CONCLUSION
 
 **Pour votre MVP drone à 1-2.5m :**
 
 ```
-✅ CHOIX RECOMMANDÉ: Motion-only (fast_motion.toml)
-   → 25-30 FPS
-   → Simple, fiable
-   → Hardware actuel suffisant
-   → "Intrusion détectée" vs "Personne identifiée"
+[OK] CHOIX RECOMMANDÉ: Motion-only (fast_motion.toml)
+   -> 25-30 FPS
+   -> Simple, fiable
+   -> Hardware actuel suffisant
+   -> "Intrusion détectée" vs "Personne identifiée"
 
-💰 SI BESOIN DE RECONNAISSANCE: Acheter Google Coral TPU ($60)
-   → Passe à 30 FPS YOLO complet
-   → Meilleure précision
-   → Consommation minimale
+[COST] SI BESOIN DE RECONNAISSANCE: Acheter Google Coral TPU ($60)
+   -> Passe à 30 FPS YOLO complet
+   -> Meilleure précision
+   -> Consommation minimale
 ```
 
 **Commencez avec motion-only, évaluez si suffisant, upgrade si nécessaire.**

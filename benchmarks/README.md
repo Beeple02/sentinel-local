@@ -88,10 +88,10 @@ nombre de frames GT evaluees sont ecrits dans le CSV et le JSON.
 
 ```
 benchmark_results/
-├── benchmark_fast_20261201_143022.csv     # Donnees agregees
-├── benchmark_fast_20261201_143022.json    # Donnees completes
-├── benchmark_fast_20261201_143022.md      # Rapport lisible
-└── logs/                                  # Logs detailles (optionnel)
++-- benchmark_fast_20261201_143022.csv     # Donnees agregees
++-- benchmark_fast_20261201_143022.json    # Donnees completes
++-- benchmark_fast_20261201_143022.md      # Rapport lisible
++-- logs/                                  # Logs detailles (optionnel)
 ```
 
 ## [TOOL] UTILISATION AVANCEE
@@ -152,9 +152,9 @@ $env:SENTINEL_GROUND_TRUTH_DIR = ".\datasets\ground_truth_v2"
 
 | Modele | FPS Minimum | F1-Score Minimum | CPU Max |
 |--------|-------------|------------------|---------|
-| **Production** | ≥ 15 FPS | ≥ 0.8 | ≤ 70% |
-| **Acceptable** | ≥ 10 FPS | ≥ 0.7 | ≤ 80% |
-| **Baseline** | ≥ 5 FPS | ≥ 0.6 | ≤ 90% |
+| **Production** | >= 15 FPS | >= 0.8 | <= 70% |
+| **Acceptable** | >= 10 FPS | >= 0.7 | <= 80% |
+| **Baseline** | >= 5 FPS | >= 0.6 | <= 90% |
 
 ## [NOTE] EXEMPLE DE RAPPORT
 

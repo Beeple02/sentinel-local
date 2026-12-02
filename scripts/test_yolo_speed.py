@@ -55,22 +55,22 @@ def test_yolo_speed():
         
         if avg_latency < 30:
             fps_possible = 1000 / avg_latency
-            print(f"   ✅ EXCELLENT: {avg_latency:.1f} ms → {fps_possible:.1f} FPS possible")
+            print(f"   [OK] EXCELLENT: {avg_latency:.1f} ms -> {fps_possible:.1f} FPS possible")
             print(f"   Configuration recommandée: yolo_check_interval = 3")
             
         elif avg_latency < 100:
             fps_possible = 1000 / avg_latency
-            print(f"   ✅ BON: {avg_latency:.1f} ms → {fps_possible:.1f} FPS possible")
+            print(f"   [OK] BON: {avg_latency:.1f} ms -> {fps_possible:.1f} FPS possible")
             print(f"   Configuration recommandée: yolo_check_interval = 5")
             
         elif avg_latency < 200:
             fps_possible = 1000 / avg_latency
-            print(f"   ⚠️  MOYEN: {avg_latency:.1f} ms → {fps_possible:.1f} FPS possible")
+            print(f"   [WARN]  MOYEN: {avg_latency:.1f} ms -> {fps_possible:.1f} FPS possible")
             print(f"   Configuration recommandée: yolo_check_interval = 15")
             
         else:
             fps_possible = 1000 / avg_latency
-            print(f"   ❌ LENT: {avg_latency:.1f} ms → {fps_possible:.1f} FPS possible")
+            print(f"   [ERROR] LENT: {avg_latency:.1f} ms -> {fps_possible:.1f} FPS possible")
             print(f"   Configuration recommandée: yolo_check_interval = 30")
             print(f"   CONSIDERATION: Utiliser motion-only pour FPS > 20")
         
@@ -91,7 +91,7 @@ def test_yolo_speed():
         return avg_latency, suggested_interval
         
     except Exception as e:
-        print(f"❌ Erreur: {e}")
+        print(f"[ERROR] Erreur: {e}")
         return None, None
 
 def main():

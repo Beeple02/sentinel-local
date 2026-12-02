@@ -13,13 +13,13 @@ endpoint = "tcp://127.0.0.1:5556"
 console_endpoint = "tcp://127.0.0.1:5557"
 command_endpoint = "tcp://127.0.0.1:5558"
 
-detector = "hybrid"             # ✅ Nouveau détecteur hybride
+detector = "hybrid"             # [OK] Nouveau détecteur hybride
 min_area = 300                  # Seuil minimal pour motion detection
 
 # Paramètres hybrid detector (CORRECTIONS POUR ÉVITER TRACKS GELÉS)
 yolo_confidence = 0.4           # Seuil confiance YOLO
-yolo_check_interval = 30        # ❌ 89 → 30: Vérifier YOLO plus souvent pour éviter tracks figés
-track_timeout = 20              # ❌ 100 → 20: Tracking plus court (1.3s à 15 FPS)
+yolo_check_interval = 30        # [FIX] 89 -> 30: Vérifier YOLO plus souvent pour éviter tracks figés
+track_timeout = 20              # [FIX] 100 -> 20: Tracking plus court (1.3s à 15 FPS)
 
 # Paramètres optionnels pour fallback
 onnx_fallback_to_motion = false # Pas besoin avec hybrid

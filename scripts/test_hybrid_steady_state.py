@@ -100,17 +100,17 @@ def test_steady_state_performance():
     print("-" * 50)
     
     if avg_time < 50:
-        print("✅ EXCELLENT: < 50 ms → > 20 FPS atteignable")
+        print("[OK] EXCELLENT: < 50 ms -> > 20 FPS atteignable")
         print("   yolo_check_interval = 89 est bon")
         print("   FPS réel: 15-20 FPS probable")
         
     elif avg_time < 100:
-        print("⚠️  MOYEN: < 100 ms → 10-15 FPS")
+        print("[WARN]  MOYEN: < 100 ms -> 10-15 FPS")
         print("   Considérer yolo_check_interval = 30-40")
         print("   Objectif 15 FPS: réduire yolo_check_interval")
         
     else:
-        print("❌ LENT: > 100 ms → < 10 FPS")
+        print("[ERROR] LENT: > 100 ms -> < 10 FPS")
         print("   Problème: YOLO trop lent même avec interval 89")
         print("   Solutions:")
         print("   1. Augmenter yolo_check_interval à 150+")
@@ -137,8 +137,8 @@ def test_steady_state_performance():
     
     print(f"   Motion: {motion_time} ms/frame")
     print(f"   YOLO: {yolo_time} ms, exécuté 1×/{interval} frames")
-    print(f"   → Temps moyen: {avg_theoretical:.1f} ms")
-    print(f"   → FPS théorique: {fps_theoretical:.1f}")
+    print(f"   -> Temps moyen: {avg_theoretical:.1f} ms")
+    print(f"   -> FPS théorique: {fps_theoretical:.1f}")
     
     return avg_time, steady_state_frames
 
@@ -157,11 +157,11 @@ def main():
     
     # Recommander configuration
     if avg_time < 65:  # 1000/65 = ~15 FPS
-        print("1. ✅ Votre configuration actuelle (interval=89) est BONNE")
+        print("1. [OK] Votre configuration actuelle (interval=89) est BONNE")
         print("   - FPS steady-state: > 15 probable")
         print("   - Conserver configs/hybrid_person.toml")
     else:
-        print("1. ⚠️  Ajuster configuration pour meilleur FPS")
+        print("1. [WARN]  Ajuster configuration pour meilleur FPS")
         print("   - Éditer configs/hybrid_person.toml")
         print("   - Augmenter yolo_check_interval")
     

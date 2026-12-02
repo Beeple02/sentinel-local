@@ -1,19 +1,19 @@
-# 📊 PROMPT: Analyser les résultats du benchmark et créer des graphiques
+# [METRICS] PROMPT: Analyser les résultats du benchmark et créer des graphiques
 
-## 🎯 OBJECTIF
+## [TARGET] OBJECTIF
 Prends les résultats CSV/JSON générés par le benchmark Sentinel et produit des **graphiques professionnels** et une **analyse détaillée**.
 
-## 📁 FICHIERS D'ENTRÉE (après exécution du benchmark)
+## [FOLDER] FICHIERS D'ENTRÉE (après exécution du benchmark)
 Tu auras des fichiers comme :
 ```
 benchmark_results/
-├── benchmark_fast_20261202_143022.csv     # Données tabulées
-├── benchmark_fast_20261202_143022.json    # Données complètes
-├── benchmark_fast_20261202_143022.md      # Rapport lisible
-└── benchmark_results_ostrich_v2/          # Résultats sur tes vidéos Ostrich
++-- benchmark_fast_20261202_143022.csv     # Données tabulées
++-- benchmark_fast_20261202_143022.json    # Données complètes
++-- benchmark_fast_20261202_143022.md      # Rapport lisible
++-- benchmark_results_ostrich_v2/          # Résultats sur tes vidéos Ostrich
 ```
 
-## 📈 ANALYSES À PRODUIRE
+## [CHART] ANALYSES À PRODUIRE
 
 ### 1. Graphiques de performance
 ```python
@@ -39,12 +39,12 @@ benchmark_results/
 # 3. Box plot: Distribution latence par modèle
 ```
 
-## 🛠️ OUTILS À UTILISER
+## [TOOL] OUTILS À UTILISER
 - **Matplotlib** ou **Seaborn** pour graphiques
 - **Pandas** pour analyse données
 - **Plotly** pour graphiques interactifs (optionnel)
 
-## 📊 SORTIES ATTENDUES
+## [METRICS] SORTIES ATTENDUES
 
 ### 1. **Dashboard HTML** avec :
 - Graphiques interactifs
@@ -62,7 +62,7 @@ benchmark_results/
 - `latency_distribution.png`
 - `cpu_usage_heatmap.png`
 
-## 🔍 ANALYSES SPÉCIFIQUES POUR TES DONNÉES OSTRICH
+## [SEARCH] ANALYSES SPÉCIFIQUES POUR TES DONNÉES OSTRICH
 
 ### A. Comparaison drone vs personne
 ```python
@@ -82,14 +82,14 @@ benchmark_results/
 # Calculer: AP@0.5, mAP, etc.
 ```
 
-## 🎨 STYLE DES GRAPHIQUES
+## [DESIGN] STYLE DES GRAPHIQUES
 - Palette: `viridis` ou `plasma` pour heatmaps
 - Thème: `seaborn-darkgrid` ou `ggplot`
 - Taille: 12x8 pouces minimum pour lisibilité
 - Labels: Français de préférence
 - Légendes: Positionnées pour éviter chevauchement
 
-## 📝 EXEMPLE DE CODE DE BASE
+## [NOTE] EXEMPLE DE CODE DE BASE
 ```python
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -109,7 +109,7 @@ plt.tight_layout()
 plt.savefig('fps_comparison.png', dpi=300, bbox_inches='tight')
 ```
 
-## 🎯 COMMANDES POUR DÉMARRER L'ANALYSE
+## [TARGET] COMMANDES POUR DÉMARRER L'ANALYSE
 ```bash
 # 1. Installer dépendances si nécessaire
 pip install pandas matplotlib seaborn plotly jupyter
@@ -129,7 +129,7 @@ for f in files:
 # Ou exécuter un script Python qui génère tous les graphiques
 ```
 
-## 📋 CHECKLIST DE LIVRABLES
+## [LIST] CHECKLIST DE LIVRABLES
 - [ ] **Dashboard HTML** interactif
 - [ ] **Rapport PDF** avec graphiques
 - [ ] **Fichiers images** séparés (PNG haute résolution)
@@ -137,20 +137,20 @@ for f in files:
 - [ ] **Données agrégées** (CSV nettoyé pour partage)
 - [ ] **Métriques calculées** (tableaux Excel/CSV)
 
-## 🔗 INTÉGRATION AVEC AUTRES OUTILS
+## [LINK] INTÉGRATION AVEC AUTRES OUTILS
 Si tu veux aller plus loin :
 - **Power BI** dashboard
 - **Grafana** pour monitoring temps réel
 - **Streamlit** pour application web
 - **LaTeX** pour rapport académique
 
-## 💡 IDÉES DE VISUALISATIONS AVANCÉES
+## [IDEA] IDÉES DE VISUALISATIONS AVANCÉES
 1. **Timeline animée** des détections vs ground truth
 2. **Carte thermique** des zones de détection fréquentes
 3. **Graphique réseau** des faux positifs/négatifs
 4. **Visualisation 3D** de l'espace FPS/Précision/Latence
 
-## 🏁 PROMPT SIMPLE POUR CLAUDE
+## [FINISH] PROMPT SIMPLE POUR CLAUDE
 "Prends les fichiers CSV dans `benchmark_results/`, analyse les performances des 3 modèles Sentinel (motion, yolo, hybrid) sur les 9 vidéos Ostrich, et produit :
 1. Un dashboard HTML avec graphiques interactifs
 2. Un rapport PDF avec 6-8 graphiques clés

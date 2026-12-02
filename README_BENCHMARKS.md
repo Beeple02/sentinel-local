@@ -92,30 +92,30 @@ Chaque scenario genere:
 Pour qu'un modele soit considere "bon", il doit atteindre:
 
 ### Niveau Production
-- **≥ 15 FPS** (temps reel fluide)
-- **≥ 0.8 F1-Score** (bonne precision globale)
-- **≤ 70% CPU** (efficacite ressources)
+- **>= 15 FPS** (temps reel fluide)
+- **>= 0.8 F1-Score** (bonne precision globale)
+- **<= 70% CPU** (efficacite ressources)
 
 ### Niveau Acceptable
-- **≥ 10 FPS** (utilisable en temps reel)
-- **≥ 0.7 F1-Score** (precision correcte)
-- **≤ 80% CPU**
+- **>= 10 FPS** (utilisable en temps reel)
+- **>= 0.7 F1-Score** (precision correcte)
+- **<= 80% CPU**
 
 ### Niveau Baseline
-- **≥ 5 FPS** (minimum fonctionnel)
-- **≥ 0.6 F1-Score** (detection basique)
-- **≤ 90% CPU**
+- **>= 5 FPS** (minimum fonctionnel)
+- **>= 0.6 F1-Score** (detection basique)
+- **<= 90% CPU**
 
 ## [FOLDER] STRUCTURE DES RESULTATS
 
 ```
 benchmark_results/
-├── benchmark_fast_20261201_143022.csv     # Donnees agregees
-├── benchmark_fast_20261201_143022.json    # Donnees completes JSON
-├── benchmark_fast_20261201_143022.md      # Rapport lisible
-├── benchmark_comprehensive_...json        # Resultats complets
-├── benchmark_summary_...csv               # Tableau recapitulatif
-└── benchmark_report_...md                 # Rapport executif
++-- benchmark_fast_20261201_143022.csv     # Donnees agregees
++-- benchmark_fast_20261201_143022.json    # Donnees completes JSON
++-- benchmark_fast_20261201_143022.md      # Rapport lisible
++-- benchmark_comprehensive_...json        # Resultats complets
++-- benchmark_summary_...csv               # Tableau recapitulatif
++-- benchmark_report_...md                 # Rapport executif
 ```
 
 **Le rapport executif inclut:**

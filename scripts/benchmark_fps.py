@@ -24,7 +24,7 @@ def benchmark_detector(config_path, frames_to_test=100):
     try:
         cfg = load(config_path)
     except Exception as e:
-        print(f"❌ Erreur chargement config: {e}")
+        print(f"[ERROR] Erreur chargement config: {e}")
         return None
     
     # Créer la source vidéo
@@ -141,7 +141,7 @@ def benchmark_all():
         if Path(config).exists():
             existing_configs.append(config)
         else:
-            print(f"⚠️  Configuration non trouvée: {config}")
+            print(f"[WARN]  Configuration non trouvée: {config}")
     
     if not existing_configs:
         print("Aucune configuration trouvée!")
@@ -167,7 +167,7 @@ def benchmark_all():
     # Déterminer le gagnant
     if results:
         best = max(results, key=lambda x: x['avg_fps'])
-        print(f"\n🏆 MEILLEURE CONFIGURATION: {best['config']}")
+        print(f"\n[WINNER] MEILLEURE CONFIGURATION: {best['config']}")
         print(f"   Détecteur: {best['detector']}")
         print(f"   FPS moyen: {best['avg_fps']:.1f}")
         print(f"   Temps d'inférence: {best['avg_inference_ms']:.1f}ms")
@@ -184,7 +184,7 @@ def benchmark_webcam():
     # Ouvrir la webcam
     cap = cv2.VideoCapture(0)
     if not cap.isOpened():
-        print("❌ Impossible d'ouvrir la webcam!")
+        print("[ERROR] Impossible d'ouvrir la webcam!")
         return
     
     # Configurer la résolution
@@ -203,7 +203,7 @@ def benchmark_webcam():
     for i in range(frames):
         ret, _ = cap.read()
         if not ret:
-            print(f"❌ Erreur d'acquisition à la frame {i}")
+            print(f"[ERROR] Erreur d'acquisition à la frame {i}")
             break
         
         if (i + 1) % 20 == 0:

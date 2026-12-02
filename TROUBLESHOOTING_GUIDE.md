@@ -1,13 +1,13 @@
 # Guide de Dépannage - Problèmes d'Installation Sentinel
 
-## ❌ **PROBLÈMES RENCONTRÉS**
+## [ERROR] **PROBLÈMES RENCONTRÉS**
 
 1. **`install_local.ps1` échoue avec erreur setuptools**
 2. **`benchmark_motion.toml` introuvable** (mauvaise commande dans le tutoriel)
 3. **Chemin incorrect dans les scripts** (`sentinel-local/sentinel-local`)
 4. **Mauvaise détection du dossier courant**
 
-## 🔧 **SOLUTIONS IMMÉDIATES**
+## [FIX] **SOLUTIONS IMMÉDIATES**
 
 ### **Problème 1 : Erreur setuptools dans install_local.ps1**
 ```
@@ -70,7 +70,7 @@ Erreur : "Impossible de trouver le chemin ...\sentinel-local\sentinel-local"
 .\test_correct.ps1 --frames 100
 ```
 
-## ✅ **PROCÉDURE DE RÉPARATION COMPLÈTE**
+## [OK] **PROCÉDURE DE RÉPARATION COMPLÈTE**
 
 ### **Étape 1 : Vérifier l'état actuel**
 ```powershell
@@ -121,7 +121,7 @@ param([Parameter(ValueFromRemainingArguments = \$true)]\$Rest)
 
 \$py = \".venv\\Scripts\\python.exe\"
 if (-not (Test-Path \$py)) {
-    Write-Host "❌ .venv introuvable. Lance install_local.ps1 d'abord." -ForegroundColor Red
+    Write-Host "[ERROR] .venv introuvable. Lance install_local.ps1 d'abord." -ForegroundColor Red
     exit 1
 }
 
@@ -129,12 +129,12 @@ if (-not (Test-Path \$py)) {
 "@ | Out-File -FilePath .\sentinel_go.ps1 -Encoding UTF8
 ```
 
-## 🚀 **COMMANDES RAPIDES POUR TESTER**
+## [START] **COMMANDES RAPIDES POUR TESTER**
 
 ### **Sans installation complète (vidéo synthétique)**
 ```powershell
 .venv\Scripts\python.exe -m sentinel.cli run --source synthetic --frames 100 --headless
-# → Teste sans webcam, sans dépendances complexes
+# -> Teste sans webcam, sans dépendances complexes
 ```
 
 ### **Avec installation minimale**
@@ -153,24 +153,24 @@ if (-not (Test-Path \$py)) {
 .venv\Scripts\python.exe scripts\benchmark_fps.py --webcam --frames 30
 ```
 
-## 📁 **STRUCTURE CORRECTE APRÈS INSTALLATION**
+## [FOLDER] **STRUCTURE CORRECTE APRÈS INSTALLATION**
 
 ```
 sentinel-local/
-├── .venv/                  # Environnement Python ✓
-├── configs/
-│   ├── fast_motion.toml    # Créé par install_local.ps1 ✓
-│   ├── benchmark_motion.toml # Existe depuis le début ✓
-│   └── ... autres .toml
-├── scripts/
-│   ├── measure_cam.py      # Test webcam ✓
-│   ├── benchmark_fps.py    # Benchmark ✓
-│   └── get_models.py
-├── src/                    # Code source ✓
-└── *.ps1                   # Scripts PowerShell ✓
++-- .venv/                  # Environnement Python [OK]
++-- configs/
+|   +-- fast_motion.toml    # Créé par install_local.ps1 [OK]
+|   +-- benchmark_motion.toml # Existe depuis le début [OK]
+|   +-- ... autres .toml
++-- scripts/
+|   +-- measure_cam.py      # Test webcam [OK]
+|   +-- benchmark_fps.py    # Benchmark [OK]
+|   +-- get_models.py
++-- src/                    # Code source [OK]
++-- *.ps1                   # Scripts PowerShell [OK]
 ```
 
-## 🔄 **RÉINSTALLATION COMPLÈTE (SI TOUT ÉCHOUE)**
+## [SYNC] **RÉINSTALLATION COMPLÈTE (SI TOUT ÉCHOUE)**
 
 ```powershell
 # 1. Supprimer tout
@@ -193,7 +193,7 @@ py -3.11 -m venv .venv
 .\run_fast.ps1 --frames 50
 ```
 
-## 🎯 **COMMANDES FINALES POUR VÉRIFICATION**
+## [TARGET] **COMMANDES FINALES POUR VÉRIFICATION**
 
 ```powershell
 # Vérifier tout est OK :
@@ -210,7 +210,7 @@ Test-Path scripts\measure_cam.py
 .venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_motion.toml --frames 100
 ```
 
-## 📞 **SUPPORT**
+## [CONTACT] **SUPPORT**
 
 **Si le problème persiste :**
 1. **Avec internet** : Réinstaller complètement (section ci-dessus)
@@ -228,10 +228,10 @@ sentinel_mini\Scripts\python.exe -m pip install numpy opencv-python
 ---
 
 **RÉSUMÉ DES CORRECTIONS APPLIQUÉES :**
-1. ✅ `install_local.ps1` modifié pour détection automatique du dossier
-2. ✅ `fast_motion.toml` créé manuellement (il existe maintenant)
-3. ✅ Guide corrigé (ne plus utiliser `copy configs\benchmark_motion.toml` mais vérifier)
-4. ✅ Scripts testés pour éviter les erreurs de chemin
+1. [OK] `install_local.ps1` modifié pour détection automatique du dossier
+2. [OK] `fast_motion.toml` créé manuellement (il existe maintenant)
+3. [OK] Guide corrigé (ne plus utiliser `copy configs\benchmark_motion.toml` mais vérifier)
+4. [OK] Scripts testés pour éviter les erreurs de chemin
 
 **À FAIRE MAINTENANT :**
 1. Vérifier `configs\fast_motion.toml` existe

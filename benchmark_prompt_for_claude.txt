@@ -1,18 +1,18 @@
-# 🚀 PROMPT POUR BENCHMARK SENTINEL AVEC DONNÉES OSTRICH V2
+# [START] PROMPT POUR BENCHMARK SENTINEL AVEC DONNÉES OSTRICH V2
 
-## 📋 CONTEXTE
+## [LIST] CONTEXTE
 Tu dois exécuter un benchmark complet du système Sentinel avec les données Ostrich v2 fournies. 
 Les données sont déjà dans le repo :
 - Vidéos dans `videos/` (9 fichiers MP4)
 - Ground truth Ostrich v2 dans `datasets/ground_truth_v2/` (9 fichiers JSON)
 
-## 🎯 OBJECTIF
+## [TARGET] OBJECTIF
 Évaluer les 3 modèles de détection Sentinel :
 1. **Motion detection** (baseline rapide)
 2. **YOLO light** (modèle léger optimisé)
 3. **Hybrid** (motion + YOLO vérification)
 
-## 📁 DONNÉES DISPONIBLES
+## [FOLDER] DONNÉES DISPONIBLES
 ```
 videos/BDCdroneE1.mp4      videos/BDCdroneE2.mp4      videos/BDCdroneE3.mp4
 videos/BDCdroneE4.mp4      videos/BDCdroneE5.mp4      videos/BDCdroneE6.mp4  
@@ -24,7 +24,7 @@ datasets/ground_truth_v2/ostrich_v2_gt_BDCdroneE3.json
 ...
 ```
 
-## ⚡ COMMANDES À EXÉCUTER
+## [FAST] COMMANDES À EXÉCUTER
 
 ### 1. Préparation
 ```powershell
@@ -34,7 +34,7 @@ cd "C:\Users\lucia\Documents\sentinel-local"
 ### 2. Vérifier/Installer dépendances
 ```powershell
 # Vérifier ultralytics
-.\.venv\Scripts\python.exe -c "import ultralytics; print('✅ ultralytics installed')" 2>&1 || .\.venv\Scripts\python.exe -m pip install ultralytics
+.\.venv\Scripts\python.exe -c "import ultralytics; print('[OK] ultralytics installed')" 2>&1 || .\.venv\Scripts\python.exe -m pip install ultralytics
 
 # Vérifier imports
 .\.venv\Scripts\python.exe -c "
@@ -43,9 +43,9 @@ sys.path.insert(0, '.')
 try:
     from sentinel.io.detectors import MotionDetector, YOLOv8LightDetector, HybridDetector
     from benchmarks.fast_benchmark import BenchmarkConfig
-    print('✅ Tous les imports OK')
+    print('[OK] Tous les imports OK')
 except ImportError as e:
-    print(f'❌ Import error: {e}')
+    print(f'[ERROR] Import error: {e}')
     sys.exit(1)
 "
 ```
@@ -54,7 +54,7 @@ except ImportError as e:
 ```powershell
 # Script batch pour toutes les vidéos
 foreach ($video in (Get-ChildItem -Path "videos" -Filter *.mp4)) {
-    Write-Host "`n🎬 BENCHMARK: $($video.Name)" -ForegroundColor Cyan
+    Write-Host "`n[VIDEO] BENCHMARK: $($video.Name)" -ForegroundColor Cyan
     Write-Host "================================" -ForegroundColor Gray
     
     # Fast benchmark (60 secondes par vidéo)
@@ -66,7 +66,7 @@ foreach ($video in (Get-ChildItem -Path "videos" -Filter *.mp4)) {
     
     # Pause entre tests
     if ($video.Name -ne ((Get-ChildItem -Path "videos" -Filter *.mp4 | Select-Object -Last 1).Name)) {
-        Write-Host "`n⏳ Pause 10 secondes..." -ForegroundColor Yellow
+        Write-Host "`n[WAIT] Pause 10 secondes..." -ForegroundColor Yellow
         Start-Sleep -Seconds 10
     }
 }
@@ -94,7 +94,7 @@ foreach ($video in (Get-ChildItem -Path "videos" -Filter *.mp4)) {
 Get-Content "benchmark_report_ostrich_v2.md" | Select-Object -First 50
 ```
 
-## 📊 MÉTRIQUES À COLLECTER
+## [METRICS] MÉTRIQUES À COLLECTER
 Pour chaque vidéo, collecter :
 - **FPS moyen** par modèle
 - **Latence** (moyenne, pire cas)
@@ -102,26 +102,26 @@ Pour chaque vidéo, collecter :
 - **Utilisation CPU/mémoire**
 - **Stabilité tracking**
 
-## 🎯 CRITÈRES DE SUCCÈS
+## [TARGET] CRITÈRES DE SUCCÈS
 Évaluer chaque modèle selon :
-- **Production**: ≥15 FPS, ≥0.8 F1-Score, ≤70% CPU
-- **Acceptable**: ≥10 FPS, ≥0.7 F1-Score, ≤80% CPU
-- **Baseline**: ≥5 FPS, ≥0.6 F1-Score, ≤90% CPU
+- **Production**: >=15 FPS, >=0.8 F1-Score, <=70% CPU
+- **Acceptable**: >=10 FPS, >=0.7 F1-Score, <=80% CPU
+- **Baseline**: >=5 FPS, >=0.6 F1-Score, <=90% CPU
 
-## 📝 RAPPORT FINAL À FOURNIR
+## [NOTE] RAPPORT FINAL À FOURNIR
 1. **Tableau comparatif** des 3 modèles sur toutes les vidéos
 2. **Classement général** (meilleur modèle global)
 3. **Analyse par type de vidéo** (drone vs personne)
 4. **Recommandations** par use-case
 5. **Problèmes identifiés** (faux positifs, etc.)
 
-## ⚠️ NOTES IMPORTANTES
+## [WARN] NOTES IMPORTANTES
 - Les scripts PowerShell peuvent avoir des problèmes de syntaxe
 - Utiliser la méthode Python directement si PowerShell échoue
 - Le benchmark prendra 1-2 heures pour toutes les vidéos
 - Les fichiers ground truth Ostrich v2 sont formatés correctement (ostrich_v2_gt_{nom}.json)
 
-## 🔧 EN CAS DE PROBLÈME
+## [FIX] EN CAS DE PROBLÈME
 Si erreur d'import :
 ```powershell
 # Réinstaller sentinel
@@ -134,7 +134,7 @@ Si erreur ultralytics :
 .\.venv\Scripts\python.exe -m pip install ultralytics --force-reinstall
 ```
 
-## 🏁 LANCEMENT SIMPLIFIÉ (une commande)
+## [FINISH] LANCEMENT SIMPLIFIÉ (une commande)
 ```powershell
 cd "C:\Users\lucia\Documents\sentinel-local"; .\.venv\Scripts\python.exe -m benchmarks.fast_benchmark --video "videos/BDCdroneE1.mp4" --duration 60 --output-dir "benchmark_results"
 ```

@@ -1,6 +1,6 @@
 # Guide de Réinstallation COMPLÈTE de Sentinel
 
-## 🗑️ **ÉTAPE 0 : SUPPRESSION TOTALE (Clean Slate)**
+## [DELETE] **ÉTAPE 0 : SUPPRESSION TOTALE (Clean Slate)**
 
 ### **Option A : Suppression via PowerShell (RECOMMANDÉE)**
 ```powershell
@@ -13,9 +13,9 @@ Remove-Item -Recurse -Force sentinel-local -ErrorAction SilentlyContinue
 
 # 3. Vérifier la suppression
 if (Test-Path sentinel-local) {
-    Write-Host "❌ Échec suppression. Fermez toutes les fenêtres PowerShell" -ForegroundColor Red
+    Write-Host "[ERROR] Échec suppression. Fermez toutes les fenêtres PowerShell" -ForegroundColor Red
 } else {
-    Write-Host "✅ Dossier supprimé avec succès" -ForegroundColor Green
+    Write-Host "[OK] Dossier supprimé avec succès" -ForegroundColor Green
 }
 ```
 
@@ -40,25 +40,25 @@ foreach ($dir in $sentinelDirs) {
         Write-Host "Suppression de $dir..." -ForegroundColor Yellow
         Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
         if (-not (Test-Path $dir)) {
-            Write-Host "✅ $dir supprimé" -ForegroundColor Green
+            Write-Host "[OK] $dir supprimé" -ForegroundColor Green
         }
     }
 }
 
-Write-Host "✅ Nettoyage terminé" -ForegroundColor Green
+Write-Host "[OK] Nettoyage terminé" -ForegroundColor Green
 ```
 
-## 🚀 **ÉTAPE 1 : NOUVELLE INSTALLATION (Fresh Start)**
+## [START] **ÉTAPE 1 : NOUVELLE INSTALLATION (Fresh Start)**
 
 ### **1.1 Prérequis VÉRIFIÉS**
 ```powershell
 # Vérifier Git
 git --version
-# → Doit afficher "git version X.X.X"
+# -> Doit afficher "git version X.X.X"
 
 # Vérifier Python
 py --list
-# → Doit voir 3.11, 3.12 ou 3.13
+# -> Doit voir 3.11, 3.12 ou 3.13
 
 # Si manquant:
 winget install Git.Git
@@ -79,13 +79,13 @@ dir
 # Devrait voir: configs/, scripts/, src/, install_local.ps1
 ```
 
-## ⚡ **ÉTAPE 2 : INSTALLATION OPTIMISÉE (Nouvelle méthode)**
+## [FAST] **ÉTAPE 2 : INSTALLATION OPTIMISÉE (Nouvelle méthode)**
 
 ### **2.1 Installation SIMPLIFIÉE (moins d'erreurs)**
 ```powershell
 # Méthode 1: Avec internet (recommandée)
 .\install_local.ps1 -SkipDeps
-# → Crée .venv seulement
+# -> Crée .venv seulement
 
 # Puis installer dépendances avec internet:
 .venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
@@ -97,13 +97,13 @@ dir
 ```powershell
 # Si pas d'internet, utiliser cache pip:
 .\install_local.ps1
-# → Peut échouer sur setuptools (normal sans cache)
+# -> Peut échouer sur setuptools (normal sans cache)
 
 # Tester quand même avec source synthétique:
 .venv\Scripts\python.exe -m sentinel.cli run --source synthetic --frames 100
 ```
 
-## ✅ **ÉTAPE 3 : VÉRIFICATION INSTALLATION**
+## [OK] **ÉTAPE 3 : VÉRIFICATION INSTALLATION**
 
 ### **Checklist post-installation**
 ```powershell
@@ -111,24 +111,24 @@ cd sentinel-local
 
 # 1. Vérifier .venv
 Test-Path .venv\Scripts\python.exe
-# → Doit retourner TRUE
+# -> Doit retourner TRUE
 
 # 2. Vérifier fichiers essentiels
 Test-Path configs\fast_motion.toml
 Test-Path scripts\measure_cam.py
 Test-Path run_fast.ps1
-# → Tous TRUE
+# -> Tous TRUE
 
 # 3. Tester Python
 .venv\Scripts\python.exe --version
-# → Doit afficher Python 3.11+
+# -> Doit afficher Python 3.11+
 
 # 4. Test rapide
 .venv\Scripts\python.exe scripts\measure_cam.py
-# → Doit montrer les FPS webcam
+# -> Doit montrer les FPS webcam
 ```
 
-## 🎯 **ÉTAPE 4 : LANCEMENT IMMÉDIAT**
+## [TARGET] **ÉTAPE 4 : LANCEMENT IMMÉDIAT**
 
 ### **4.1 Lancement ultra-rapide**
 ```powershell
@@ -147,7 +147,7 @@ Test-Path run_fast.ps1
 .venv\Scripts\python.exe scripts\benchmark_fps.py --config configs\benchmark_motion.toml --frames 30
 ```
 
-## 🔧 **ÉTAPE 5 : DÉPANNAGE POST-RÉINSTALLATION**
+## [FIX] **ÉTAPE 5 : DÉPANNAGE POST-RÉINSTALLATION**
 
 ### **Problème 1: "No module named sentinel"**
 ```powershell
@@ -180,12 +180,12 @@ detector = "motion"
 .venv\Scripts\python.exe -m sentinel.cli run --config configs\ultra_fast.toml --frames 100
 ```
 
-## 📊 **ÉTAPE 6 : CALIBRATION FINALE**
+## [METRICS] **ÉTAPE 6 : CALIBRATION FINALE**
 
 ### **6.1 Trouver le meilleur backend webcam**
 ```powershell
 .venv\Scripts\python.exe scripts\measure_cam.py
-# → Notez le backend avec les meilleurs FPS (ex: MSMF)
+# -> Notez le backend avec les meilleurs FPS (ex: MSMF)
 ```
 
 ### **6.2 Créer profil personnalisé**
@@ -203,7 +203,7 @@ source = "0"                    # Ou 1, 2 selon votre webcam
 width = 640                     # Largeur fixe
 height = 360                    # 360 = équilibre, 240 = FPS max, 480 = qualité
 fps = 25                        # Cible réaliste
-minimal_hud = true              # ✅ FPS maximum
+minimal_hud = true              # [OK] FPS maximum
 detector = "motion"             # Détection mouvement (rapide)
 ```
 
@@ -221,7 +221,7 @@ detector = "motion"             # Détection mouvement (rapide)
 # Latence: < 30ms
 ```
 
-## 🎉 **ÉTAPE 7 : UTILISATION QUOTIDIENNE**
+## [DONE] **ÉTAPE 7 : UTILISATION QUOTIDIENNE**
 
 ### **Scripts permanents:**
 ```powershell
@@ -232,7 +232,7 @@ cd C:\Users\$env:USERNAME\Documents\sentinel-local
 "@ | Out-File C:\Users\$env:USERNAME\Desktop\Sentinel.ps1 -Encoding UTF8
 
 # Raccourci sur Bureau
-# 1. Clic droit → Nouveau → Raccourci
+# 1. Clic droit -> Nouveau -> Raccourci
 # 2. Cible: powershell.exe -ExecutionPolicy Bypass -File "C:\Users\VOTRENOM\Desktop\Sentinel.ps1"
 # 3. Nom: Sentinel
 ```
@@ -244,7 +244,7 @@ cd C:\Users\$env:USERNAME\Documents\sentinel-local
 # Webcam test: .\test_webcam.ps1
 ```
 
-## 🔄 **MAINTENANCE FUTURE**
+## [SYNC] **MAINTENANCE FUTURE**
 
 ### **Mises à jour (MANUELLES seulement)**
 ```powershell
@@ -261,7 +261,7 @@ copy configs\ma_config.toml C:\Backup\sentinel_config_backup.toml
 
 ---
 
-## ✅ **CHECKLIST FINALE RÉINSTALLATION**
+## [OK] **CHECKLIST FINALE RÉINSTALLATION**
 
 - [ ] Ancien dossier `sentinel-local` supprimé
 - [ ] Git installé et vérifié
@@ -280,7 +280,7 @@ copy configs\ma_config.toml C:\Backup\sentinel_config_backup.toml
 
 ---
 
-## 🚨 **EN CAS D'ÉCHEC TOTAL**
+## [ALERT] **EN CAS D'ÉCHEC TOTAL**
 
 ### **Solution nucléaire:**
 ```powershell
@@ -308,18 +308,18 @@ py --list >> diagnostic.txt
 
 ---
 
-## 🎯 **RÉSULTAT GARANTI**
+## [TARGET] **RÉSULTAT GARANTI**
 
 Après cette réinstallation complète, vous aurez:
 
 ```
-✅ Installation propre, sans conflits
-✅ Environnement Python isolé (.venv)
-✅ Profil optimisé fast_motion.toml
-✅ Scripts corrigés (plus d'erreurs)
-✅ FPS 25-30 avec motion detection
-✅ Contrôle total sur internet
-✅ Raccourci sur Bureau pour lancement rapide
+[OK] Installation propre, sans conflits
+[OK] Environnement Python isolé (.venv)
+[OK] Profil optimisé fast_motion.toml
+[OK] Scripts corrigés (plus d'erreurs)
+[OK] FPS 25-30 avec motion detection
+[OK] Contrôle total sur internet
+[OK] Raccourci sur Bureau pour lancement rapide
 ```
 
 **Dernière commande de vérification:**
@@ -329,4 +329,4 @@ cd C:\Users\VOTRENOM\Documents\sentinel-local
 .\run_fast.ps1 --frames 100
 ```
 
-**🎉 RÉINSTALLATION TERMINÉE! Votre Sentinel est maintenant propre, optimisé et prêt à l'emploi.**
+**[DONE] RÉINSTALLATION TERMINÉE! Votre Sentinel est maintenant propre, optimisé et prêt à l'emploi.**

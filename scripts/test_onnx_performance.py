@@ -20,19 +20,19 @@ def test_onnx_vs_pytorch():
     # Tester PyTorch
     try:
         import torch
-        print(f"✅ PyTorch version: {torch.__version__}")
+        print(f"[OK] PyTorch version: {torch.__version__}")
         print(f"   CUDA disponible: {torch.cuda.is_available()}")
     except ImportError:
-        print("❌ PyTorch non installé")
+        print("[ERROR] PyTorch non installé")
         return
     
     # Tester ONNX Runtime
     try:
         import onnxruntime
-        print(f"✅ ONNX Runtime version: {onnxruntime.__version__}")
+        print(f"[OK] ONNX Runtime version: {onnxruntime.__version__}")
         print(f"   Providers: {onnxruntime.get_available_providers()}")
     except ImportError:
-        print("❌ ONNX Runtime non installé")
+        print("[ERROR] ONNX Runtime non installé")
         print("   Installez: pip install onnxruntime onnxruntime-gpu")
         return
     
@@ -48,13 +48,13 @@ def test_onnx_vs_pytorch():
             import urllib.request
             url = "https://github.com/ultralytics/assets/releases/download/v8.1.0/yolov8n.onnx"
             urllib.request.urlretrieve(url, "yolov8n.onnx")
-            print("✅ Téléchargé: yolov8n.onnx")
+            print("[OK] Téléchargé: yolov8n.onnx")
         except Exception as e:
-            print(f"❌ Échec téléchargement: {e}")
+            print(f"[ERROR] Échec téléchargement: {e}")
             print("Exportez depuis PyTorch: yolo export model=yolov8n.pt format=onnx")
             return
     else:
-        print("✅ Modèle ONNX déjà présent: yolov8n.onnx")
+        print("[OK] Modèle ONNX déjà présent: yolov8n.onnx")
     
     print("\n3. Test simple de latence ONNX:")
     print("-" * 40)
@@ -96,7 +96,7 @@ def test_onnx_vs_pytorch():
         print(f"   Moyenne ONNX: {avg_onnx:.1f} ms")
         
     except Exception as e:
-        print(f"❌ Erreur ONNX: {e}")
+        print(f"[ERROR] Erreur ONNX: {e}")
         avg_onnx = None
     
     print("\n4. Comparaison avec PyTorch (~350ms):")
@@ -110,12 +110,12 @@ def test_onnx_vs_pytorch():
         print(f"   Speedup potentiel: {speedup:.1f}×")
         
         if speedup > 1.5:
-            print("   ✅ ONNX est significativement plus rapide!")
+            print("   [OK] ONNX est significativement plus rapide!")
             print("   Recommandation: Utiliser ONNX pour le détecteur hybride")
         elif speedup > 1.1:
-            print("   ⚠️  ONNX est légèrement plus rapide")
+            print("   [WARN]  ONNX est légèrement plus rapide")
         else:
-            print("   ❌ Pas de gain significatif avec ONNX")
+            print("   [ERROR] Pas de gain significatif avec ONNX")
     else:
         print("   Impossible de comparer (ONNX test échoué)")
     
@@ -136,10 +136,10 @@ def test_onnx_vs_pytorch():
         print("2. Tester avec yolo_check_interval = 15-20")
         print("3. Objectif: 15-20 FPS atteignable")
     else:
-        print("1. ❌ Votre hardware est trop lent pour YOLO en temps réel")
-        print("2. 🚨 Considérez hardware dédié (Coral TPU, Jetson)")
-        print("3. ⚡ Alternative: Motion-only + YOLO en thread séparé")
-        print("4. 📊 Pour drone: 25 FPS motion-only acceptable pour MVP")
+        print("1. [ERROR] Votre hardware est trop lent pour YOLO en temps réel")
+        print("2. [ALERT] Considérez hardware dédié (Coral TPU, Jetson)")
+        print("3. [FAST] Alternative: Motion-only + YOLO en thread séparé")
+        print("4. [METRICS] Pour drone: 25 FPS motion-only acceptable pour MVP")
     
     return avg_onnx
 

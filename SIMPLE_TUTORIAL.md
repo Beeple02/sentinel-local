@@ -1,6 +1,6 @@
 # Tutoriel SIMPLE - Installer et Lancer Sentinel
 
-## 🎯 **CE QUE VOUS OBTIENDREZ**
+## [TARGET] **CE QUE VOUS OBTIENDREZ**
 - Surveillance webcam avec détection de mouvement
 - **25-30 FPS** (très fluide)
 - 100% local, **pas d'internet automatique**
@@ -8,11 +8,11 @@
 
 ---
 
-## 📦 **ÉTAPE 1 : INSTALLATION (3 minutes)**
+## [PACKAGE] **ÉTAPE 1 : INSTALLATION (3 minutes)**
 
 ### **1.1 Ouvrir PowerShell**
 ```powershell
-# 1. Démarrer PowerShell (menu Démarrer → PowerShell)
+# 1. Démarrer PowerShell (menu Démarrer -> PowerShell)
 # 2. Autoriser les scripts:
 Set-ExecutionPolicy Bypass -Scope Process -Force
 ```
@@ -33,15 +33,15 @@ cd sentinel-local
 .\install_local.ps1
 ```
 
-**📝 CE QUI SE PASSE:**
-- ✅ Crée un environnement Python propre
-- ✅ Installe les dépendances (peut prendre 2-3 minutes)
-- ✅ Configure tout automatiquement
-- ✅ **Pas de connexion internet automatique**
+**[NOTE] CE QUI SE PASSE:**
+- [OK] Crée un environnement Python propre
+- [OK] Installe les dépendances (peut prendre 2-3 minutes)
+- [OK] Configure tout automatiquement
+- [OK] **Pas de connexion internet automatique**
 
 ---
 
-## 🎮 **ÉTAPE 2 : TEST RAPIDE (30 secondes)**
+## [DEMO] **ÉTAPE 2 : TEST RAPIDE (30 secondes)**
 
 ### **Test sans webcam (garanti de fonctionner)**
 ```powershell
@@ -49,7 +49,7 @@ cd sentinel-local
 .venv\Scripts\python.exe -m sentinel.cli run --source synthetic --frames 50
 ```
 
-**👉 Résultat attendu:** Des logs dans la console, pas d'erreur.
+**-> Résultat attendu:** Des logs dans la console, pas d'erreur.
 
 ### **Test de la webcam**
 ```powershell
@@ -57,7 +57,7 @@ cd sentinel-local
 .venv\Scripts\python.exe scripts\measure_cam.py
 ```
 
-**👉 Résultat attendu:** Quelque chose comme:
+**-> Résultat attendu:** Quelque chose comme:
 ```
 MSMF  defaut            29.5 fps   image 640x480
 MSMF  MJPG 640x480      31.3 fps   image 640x480
@@ -65,7 +65,7 @@ MSMF  MJPG 640x480      31.3 fps   image 640x480
 
 ---
 
-## 🚀 **ÉTAPE 3 : LANCEMENT (1 minute)**
+## [START] **ÉTAPE 3 : LANCEMENT (1 minute)**
 
 ### **Option A : Lancement ULTRA-SIMPLE**
 ```powershell
@@ -87,7 +87,7 @@ MSMF  MJPG 640x480      31.3 fps   image 640x480
 
 ---
 
-## ✅ **CE QUE VOUS DEVEZ VOIR**
+## [OK] **CE QUE VOUS DEVEZ VOIR**
 
 1. **Fenêtre** avec votre webcam
 2. **FPS** en haut à gauche (> 20 = bon)
@@ -96,31 +96,31 @@ MSMF  MJPG 640x480      31.3 fps   image 640x480
 
 ### **Si tout fonctionne:**
 ```
-✅ Installation réussie!
-✅ Webcam détectée
-✅ FPS > 20
-✅ Détection mouvement active
+[OK] Installation réussie!
+[OK] Webcam détectée
+[OK] FPS > 20
+[OK] Détection mouvement active
 ```
 
 ---
 
-## 🔧 **PROBLÈMES COURANTS & SOLUTIONS**
+## [FIX] **PROBLÈMES COURANTS & SOLUTIONS**
 
-### **❌ "git n'est pas reconnu"**
+### **[ERROR] "git n'est pas reconnu"**
 ```powershell
 # Installer Git:
 winget install Git.Git
 # Redémarrer PowerShell après
 ```
 
-### **❌ "Python non trouvé"**
+### **[ERROR] "Python non trouvé"**
 ```powershell
 # Installer Python 3.11:
 winget install Python.Python.3.11
 # Redémarrer PowerShell après
 ```
 
-### **❌ Webcam non détectée**
+### **[ERROR] Webcam non détectée**
 ```powershell
 # Essayer webcam 1:
 .\run_fast.ps1 --source 1
@@ -129,7 +129,7 @@ winget install Python.Python.3.11
 0..4 | % { echo "Test webcam $_"; .venv\Scripts\python.exe -m sentinel.cli run --source $_ --frames 10 }
 ```
 
-### **❌ FPS trop bas (< 10)**
+### **[ERROR] FPS trop bas (< 10)**
 ```powershell
 # Créer profil ultra-rapide:
 @"
@@ -145,22 +145,22 @@ minimal_hud = true
 
 ---
 
-## 📁 **STRUCTURE SIMPLIFIÉE**
+## [FOLDER] **STRUCTURE SIMPLIFIÉE**
 
 ```
 sentinel-local/          # Votre dossier
-├── .venv/              # Python (ne pas toucher)
-├── configs/            # Configurations
-│   └── fast_motion.toml  # Profil optimisé
-├── scripts/            # Outils
-│   └── measure_cam.py   # Test webcam
-├── install_local.ps1   # Installation
-└── run_fast.ps1       # Lancement rapide
++-- .venv/              # Python (ne pas toucher)
++-- configs/            # Configurations
+|   +-- fast_motion.toml  # Profil optimisé
++-- scripts/            # Outils
+|   +-- measure_cam.py   # Test webcam
++-- install_local.ps1   # Installation
++-- run_fast.ps1       # Lancement rapide
 ```
 
 ---
 
-## 🔄 **MAINTENANCE SIMPLE**
+## [SYNC] **MAINTENANCE SIMPLE**
 
 ### **Mettre à jour (seulement si VOUS voulez)**
 ```powershell
@@ -178,7 +178,7 @@ Remove-Item -Recurse -Force sentinel-local
 
 ---
 
-## 🎯 **COMMANDES ESSENTIELLES**
+## [TARGET] **COMMANDES ESSENTIELLES**
 
 | Action | Commande |
 |--------|----------|
@@ -190,15 +190,15 @@ Remove-Item -Recurse -Force sentinel-local
 
 ---
 
-## 📞 **SUPPORT RAPIDE**
+## [CONTACT] **SUPPORT RAPIDE**
 
 ### **Si ça ne marche pas du tout:**
 ```powershell
 # 1. Tester SANS installation:
 cd sentinel-local
 .venv\Scripts\python.exe -m sentinel.cli run --source synthetic --frames 30
-# → Si ça marche: problème webcam
-# → Si ça échoue: problème installation
+# -> Si ça marche: problème webcam
+# -> Si ça échoue: problème installation
 
 # 2. Réinstaller SIMPLE:
 cd C:\Users\$env:USERNAME\Documents
@@ -210,13 +210,13 @@ cd sentinel-local
 ```
 
 ### **Messages d'erreur courants:**
-- **"No module named sentinel"** → `.\venv\Scripts\python.exe -m pip install -e .`
-- **"Webcam error"** → Utiliser `--source 1` ou `--source synthetic`
-- **"git not found"** → `winget install Git.Git`
+- **"No module named sentinel"** -> `.\venv\Scripts\python.exe -m pip install -e .`
+- **"Webcam error"** -> Utiliser `--source 1` ou `--source synthetic`
+- **"git not found"** -> `winget install Git.Git`
 
 ---
 
-## ✅ **CHECKLIST FINALE**
+## [OK] **CHECKLIST FINALE**
 
 - [ ] PowerShell ouvert avec `Set-ExecutionPolicy Bypass`
 - [ ] `git clone` terminé sans erreur
@@ -227,15 +227,15 @@ cd sentinel-local
 
 ---
 
-## 🎉 **FÉLICITATIONS!**
+## [DONE] **FÉLICITATIONS!**
 
 **Vous avez maintenant:**
 ```
-✅ Sentinel installé
-✅ Webcam fonctionnelle  
-✅ 25-30 FPS avec mouvement
-✅ Contrôle total sur internet
-✅ Commandes simples à retenir
+[OK] Sentinel installé
+[OK] Webcam fonctionnelle
+[OK] 25-30 FPS avec mouvement
+[OK] Contrôle total sur internet
+[OK] Commandes simples à retenir
 ```
 
 **Pour lancer à l'avenir:**
@@ -244,4 +244,4 @@ cd C:\Users\VOTRENOM\Documents\sentinel-local
 .\run_fast.ps1
 ```
 
-**C'est tout! 🚀**
+**C'est tout! [START]**

@@ -67,11 +67,11 @@ def debug_hybrid_performance():
     print("-" * 40)
     avg_time = sum(frame_times)/len(frame_times)
     if avg_time < 50:
-        print("✅ EXCELLENT: < 50 ms → > 20 FPS possible")
+        print("[OK] EXCELLENT: < 50 ms -> > 20 FPS possible")
     elif avg_time < 100:
-        print("⚠️  MOYEN: < 100 ms → ~10 FPS")
+        print("[WARN]  MOYEN: < 100 ms -> ~10 FPS")
     else:
-        print("❌ LENT: > 100 ms → < 10 FPS")
+        print("[ERROR] LENT: > 100 ms -> < 10 FPS")
         if avg_time > 200:
             print("   Problème: YOLO trop lent (~350ms)")
             print("   Solution: Augmenter yolo_check_interval ou changer d'approche")
@@ -105,7 +105,7 @@ def debug_hybrid_performance():
         print(f"   Temps motion: {motion_time} ms")
         print(f"   Temps YOLO: {yolo_time} ms")
         print(f"   Interval optimal: yolo_check_interval = {optimal_interval}")
-        print(f"   → 1 YOLO tous les {optimal_interval} frames")
+        print(f"   -> 1 YOLO tous les {optimal_interval} frames")
         
 def main():
     """Fonction principale."""
