@@ -13,6 +13,8 @@ htmlcov/
 # Runtime data, local captures, generated reports and model weights
 data/
 outputs/
+benchmark_results/
+benchmark_results_comprehensive/
 models/
 *.onnx
 *.pt

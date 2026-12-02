@@ -1,21 +1,21 @@
 ﻿<#
 .SYNOPSIS
-  Lance Sentinel avec le profil fast_motion optimisÃ© pour performance max.
+  Lance Sentinel avec le profil fast_motion optimise pour performance max.
 
 .DESCRIPTION
   Lance Sentinel avec:
-  - HUD minimal (boÃ®tes + trails seulement)
-  - Motion detection (pas besoin de modÃ¨le, fonctionne hors ligne)
-  - RÃ©solution 640x360 optimisÃ©e pour FPS
-  - Configuration prÃªte Ã  l'emploi
+  - HUD minimal (boites + trails seulement)
+  - Motion detection (pas besoin de modele, fonctionne hors ligne)
+  - Resolution 640x360 optimisee pour FPS
+  - Configuration prete a l'emploi
 
-  Aucune connexion internet nÃ©cessaire.
+  Aucune connexion internet necessaire.
 
 .EXAMPLE
   .\run_fast.ps1                    # Lance avec webcam 0
   .\run_fast.ps1 --source 1        # Lance avec webcam 1
-  .\run_fast.ps1 --headless        # Lance sans fenÃªtre
-  .\run_fast.ps1 --frames 200      # Limite Ã  200 frames
+  .\run_fast.ps1 --headless        # Lance sans fenetre
+  .\run_fast.ps1 --frames 200      # Limite a 200 frames
 #>
 param([Parameter(ValueFromRemainingArguments = $true)]$Rest)
 

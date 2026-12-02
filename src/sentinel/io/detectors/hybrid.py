@@ -56,9 +56,9 @@ class HybridDetector:
                     device="cpu"
                 )
                 self.yolo_available = True
-                print("✅ Hybrid detector: YOLOv8n loaded for verification")
+                print("[OK] Hybrid detector: YOLOv8n loaded for verification")
             except Exception as e:
-                print(f"⚠️  Hybrid detector: YOLO unavailable ({e}), using motion only")
+                print(f"[WARN] Hybrid detector: YOLO unavailable ({e}), using motion only")
                 self.yolo_available = False
     
     def _motion_detect(self, gray_frame) -> List[Tuple[int, int, int, int]]:
@@ -115,7 +115,7 @@ class HybridDetector:
             
             return verified_detections
         except Exception as e:
-            print(f"⚠️  YOLO verification failed: {e}")
+            print(f"[WARN] YOLO verification failed: {e}")
             return []
     
     def _update_tracks(self, detections: List[Detection]) -> List[Detection]:

@@ -63,7 +63,6 @@ class YOLOv8LightDetector:
             'max_det': 50,  # Maximum de détections réduit
             'device': device,
             'verbose': False,
-            'half': False,   # Pas de demi-précision sur CPU
         }
         
         print(f"YOLOv8LightDetector chargé: {model_path}, size={input_size}, device={device}")

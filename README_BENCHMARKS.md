@@ -74,18 +74,18 @@ Chaque scenario genere:
 ## [CHART] METRIQUES D'EVALUATION SERIEUSES
 
 ### Performance Temporelle
-前景 - **FPS moyen** avec distribution (5-95 percentile)
-前景 - **Latence par frame** (moyenne, std, pire cas)
-前景 - **Jitter** (variation de latence)
+- **FPS moyen** avec distribution (5-95 percentile)
+- **Latence par frame** (moyenne, std, pire cas)
+- **Jitter** (variation de latence)
 
 ### Qualite de Detection
-前景 - **Precision/Recall/F1-Score** avec ground truth
-前景 - **AP@0.5** (Average Precision a IoU 0.5)
-前景 - **Stabilite tracking** (variation detections frame)
+- **Precision/Recall/F1-Score** avec ground truth
+- **AP@0.5** (Average Precision a IoU 0.5)
+- **Stabilite tracking** (variation detections frame)
 
 ### Utilisation Ressources
-前景 - **CPU (%** moyenne et pic)
-前景 - **Memoire (MB** moyenne et pic)
+- **CPU (%** moyenne et pic)
+- **Memoire (MB** moyenne et pic)
 
 ## [WINNER] CRITERES DE SUCCES OBJECTIFS
 
@@ -124,7 +124,7 @@ benchmark_results/
 - Recommandations par use case
 - Conclusion avec modele recommande
 
-## 🛠️ UTILISATION AVANCEE
+## [TOOL] UTILISATION AVANCEE
 
 ### Via Python Module
 ```powershell
@@ -257,7 +257,7 @@ $env:SENTINEL_BENCHMARK_DEBUG = "1"
 1. **[METRICS] Analyser resultats**: Comparer FPS vs F1-Score
 2. **[CONFIG] Optimiser modeles**: Ajuster parametres dans `configs/`
 3. **[TOOL] Ameliorer detecteurs**: Base sur analyse faux positifs
-4. **🏭 Deployer meilleur modele**: Configuration production
+4. **[DEPLOY] Deployer meilleur modele**: Configuration production
 
 ---
 

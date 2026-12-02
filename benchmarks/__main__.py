@@ -8,11 +8,10 @@ Usage:
 """
 
 import argparse
+import csv
+import json
 import sys
 from pathlib import Path
-
-from benchmarks.fast_benchmark import FastBenchmark, BenchmarkConfig
-from benchmarks.slow_benchmark import ComprehensiveBenchmark, create_default_scenarios
 
 
 def main():
@@ -27,6 +26,12 @@ def main():
                            help="Modeles a evaluer")
     fast_parser.add_argument("--output-dir", default="./benchmark_results", 
                            help="Dossier de sortie")
+    fast_parser.add_argument("--target-fps", type=int, default=15,
+                           help="FPS cible pour streaming")
+    fast_parser.add_argument("--gt", default=None,
+                           help="Chemin explicite vers un ground truth Ostrich v2")
+    fast_parser.add_argument("--iou-threshold", type=float, default=0.5,
+                           help="Seuil IoU pour un true positive")
     
     # Parser pour slow benchmark
     slow_parser = subparsers.add_parser("slow", help="Benchmark complet (15-30 minutes)")
@@ -51,11 +56,27 @@ def main():
     
     if args.command == "fast":
         from benchmarks.fast_benchmark import main as fast_main
-        fast_main()
+        fast_args = [
+            "--video", args.video,
+            "--duration", str(args.duration),
+            "--models", ",".join(args.models),
+            "--output-dir", args.output_dir,
+            "--target-fps", str(args.target_fps),
+            "--iou-threshold", str(args.iou_threshold),
+        ]
+        if args.gt:
+            fast_args += ["--gt", args.gt]
+        fast_main(fast_args)
     
     elif args.command == "slow":
         from benchmarks.slow_benchmark import main as slow_main
-        slow_main()
+        slow_main([
+            "--videos-dir", args.videos_dir,
+            "--duration", str(args.duration),
+            "--models", *args.models,
+            "--scenario", args.scenario,
+            "--output-dir", args.output_dir,
+        ])
     
     elif args.command == "analyze":
         analyze_results(args.results_dir, args.format)
@@ -77,10 +98,6 @@ def main():
 
 def analyze_results(results_dir: str, format: str = "summary"):
     """Analyse les resultats de benchmark."""
-    import json
-    import csv
-    from pathlib import Path
-    
     results_path = Path(results_dir)
     if not results_path.exists():
         print(f"[ERROR] Dossier non trouve: {results_dir}")
@@ -112,13 +129,13 @@ def analyze_results(results_dir: str, format: str = "summary"):
                         if i >= 3:
                             break
                         print(f"   Ligne {i+1}: {row}")
-            except Exception as e:
+            except (OSError, ValueError, csv.Error, StopIteration) as e:
                 print(f"   [ERROR] Erreur lecture: {e}")
     
     elif format == "detailed":
         # Analyse detaillee
         for json_file in json_files[:2]:
-            print(f"\n📋 {json_file.name}:")
+            print(f"\n[LIST] {json_file.name}:")
             try:
                 with open(json_file, 'r', encoding='utf-8') as f:
                     data = json.load(f)
@@ -127,7 +144,7 @@ def analyze_results(results_dir: str, format: str = "summary"):
                         print(f"   Scenarios: {len(data['results'])}")
                         for scenario, models in data["results"].items():
                             print(f"   - {scenario}: {len(models)} modeles")
-            except Exception as e:
+            except (OSError, ValueError, csv.Error) as e:
                 print(f"   [ERROR] Erreur lecture: {e}")
     
     elif format == "report":
@@ -141,13 +158,13 @@ def analyze_results(results_dir: str, format: str = "summary"):
                 with open(csv_file, 'r', encoding='utf-8') as f:
                     reader = csv.DictReader(f)
                     for row in reader:
-                        all_data.append(row)
-            except:
+                        all_data.append(row)  # noqa: PERF402 - row is a CSV dict, not a list to copy
+            except (OSError, csv.Error):
                 pass
         
         if all_data:
             # Analyser par modele
-            models = set(row.get("model", "") for row in all_data)
+            models = {row.get("model", "") for row in all_data}
             print(f"   Modeles evalues: {', '.join(models)}")
             
             # Calculer moyennes
@@ -156,7 +173,7 @@ def analyze_results(results_dir: str, format: str = "summary"):
                 if model_data:
                     avg_fps = sum(float(d.get("avg_fps", 0)) for d in model_data) / len(model_data)
                     avg_f1 = sum(float(d.get("f1_score", 0)) for d in model_data) / len(model_data)
-                    print(f"   • {model}: FPS moyen {avg_fps:.1f}, F1 moyen {avg_f1:.3f}")
+                    print(f"   - {model}: FPS moyen {avg_fps:.1f}, F1 moyen {avg_f1:.3f}")
 
 
 if __name__ == "__main__":

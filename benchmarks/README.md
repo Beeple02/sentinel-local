@@ -28,6 +28,24 @@ Benchmarks complets pour evaluer les performances des detecteurs Sentinel.
 - **Metriques cles**: FPS, latence, precision, rappel, F1-score
 - **Sortie**: CSV, JSON, rapport Markdown
 
+#### Ground truth Ostrich v2
+Le benchmark charge automatiquement `datasets/ground_truth_v2/ostrich_v2_gt_<video>.json`.
+Le format supporte est `{"frames": {"frame_000208": [{"bbox": [x, y, w, h]}, ...]}}`.
+Les anciens formats (liste de frames ou index de frame en cle) restent acceptes.
+Par defaut, un true positive exige un IoU >= 0.5; les colonnes TP/FP/FN et le
+nombre de frames GT evaluees sont ecrits dans le CSV et le JSON.
+
+```powershell
+# Ground truth detecte automatiquement
+.\.venv\Scripts\python.exe -m benchmarks.fast_benchmark `
+    --video ".\videos\BDCdroneE1.mp4" --duration 10 --models motion,yolo,hybrid
+
+# Ground truth explicite et seuil IoU personnalise
+.\.venv\Scripts\python.exe -m benchmarks.fast_benchmark `
+    --video ".\videos\BDCdroneE1.mp4" --gt ".\datasets\ground_truth_v2\ostrich_v2_gt_BDCdroneE1.json" `
+    --iou-threshold 0.3
+```
+
 ### Slow/Comprehensive Benchmark (`slow_benchmark.py`)
 - **Duree**: 5 minutes par scenario
 - **Scenarios**: Simple, multiple personnes, faible lumiere, fond dynamique, occlusions
@@ -76,7 +94,7 @@ benchmark_results/
 └── logs/                                  # Logs detailles (optionnel)
 ```
 
-## 🛠️ UTILISATION AVANCEE
+## [TOOL] UTILISATION AVANCEE
 
 ### Via Python Module
 ```python

@@ -613,7 +613,7 @@ class ComprehensiveBenchmark:
             
             # Pause entre scenarios
             if scenario != self.config.scenarios[-1]:
-                print("\n⏸️  Pause 30 secondes entre scenarios...")
+                print("\n[PAUSE] Pause 30 secondes entre scenarios...")
                 time.sleep(30)
         
         return all_results
@@ -914,7 +914,7 @@ def create_default_scenarios(videos_dir: str = "./videos") -> List[Scenario]:
     return [s for s in scenarios if os.path.exists(s.video_path)]
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description="Benchmark complet Sentinel")
     parser.add_argument("--videos-dir", default="./videos", help="Dossier contenant les videos de test")
     parser.add_argument("--duration", type=int, default=300, help="Duree max par scenario (secondes)")
@@ -925,7 +925,7 @@ def main():
     parser.add_argument("--output-dir", default="./benchmark_results_comprehensive", 
                        help="Dossier de sortie")
     
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     
     # Creer scenarios
     all_scenarios = create_default_scenarios(args.videos_dir)
