@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Test rapide du système de benchmark Sentinel.
-Vérifie que les imports fonctionnent et que les structures sont correctes.
+Test rapide du systeme de benchmark Sentinel.
+Verifie que les imports fonctionnent et que les structures sont correctes.
 """
 
 import sys
@@ -12,8 +12,8 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 def test_imports():
-    """Teste que tous les imports nécessaires fonctionnent."""
-    print("🧪 TEST IMPORTS")
+    """Teste que tous les imports necessaires fonctionnent."""
+    print("[TEST] TEST IMPORTS")
     print("=" * 60)
     
     tests = [
@@ -29,25 +29,25 @@ def test_imports():
         try:
             if module == "sentinel.core.world":
                 from sentinel.core.world import World, Detection
-                print(f"✅ {module}: {expected_imports}")
+                print(f"[OK] {module}: {expected_imports}")
             elif module == "sentinel.io.detectors":
                 from sentinel.io.detectors import MotionDetector, YOLOv8LightDetector, HybridDetector
-                print(f"✅ {module}: {expected_imports}")
+                print(f"[OK] {module}: {expected_imports}")
             elif module == "benchmarks.fast_benchmark":
                 from benchmarks.fast_benchmark import FastBenchmark, BenchmarkConfig
-                print(f"✅ {module}: {expected_imports}")
+                print(f"[OK] {module}: {expected_imports}")
             elif module == "benchmarks.slow_benchmark":
                 from benchmarks.slow_benchmark import ComprehensiveBenchmark, Scenario
-                print(f"✅ {module}: {expected_imports}")
+                print(f"[OK] {module}: {expected_imports}")
         except ImportError as e:
-            print(f"❌ {module}: {e}")
+            print(f"[ERROR] {module}: {e}")
             all_passed = False
     
     return all_passed
 
 def test_structures():
-    """Teste que les structures de données sont correctes."""
-    print("\n🧪 TEST STRUCTURES")
+    """Teste que les structures de donnees sont correctes."""
+    print("\n[TEST] TEST STRUCTURES")
     print("=" * 60)
     
     from dataclasses import is_dataclass
@@ -67,23 +67,23 @@ def test_structures():
         
         for name, cls in structures:
             if is_dataclass(cls):
-                print(f"✅ {name}: dataclass valide")
-                # Vérifier champs essentiels
+                print(f"[OK] {name}: dataclass valide")
+                # Verifier champs essentiels
                 fields = [f.name for f in cls.__dataclass_fields__.values()]
                 print(f"   Champs: {', '.join(fields[:5])}...")
             else:
-                print(f"❌ {name}: n'est pas un dataclass")
+                print(f"[ERROR] {name}: n'est pas un dataclass")
                 all_passed = False
         
         return all_passed
     
     except Exception as e:
-        print(f"❌ Erreur structures: {e}")
+        print(f"[ERROR] Erreur structures: {e}")
         return False
 
 def test_config_files():
     """Teste que les fichiers de configuration existent."""
-    print("\n🧪 TEST CONFIGURATIONS")
+    print("\n[TEST] TEST CONFIGURATIONS")
     print("=" * 60)
     
     configs_dir = Path("..") / "configs"
@@ -98,16 +98,16 @@ def test_config_files():
     for config in required_configs:
         config_path = configs_dir / config
         if config_path.exists():
-            print(f"✅ {config}")
+            print(f"[OK] {config}")
         else:
-            print(f"❌ {config} non trouvé")
+            print(f"[ERROR] {config} non trouve")
             all_passed = False
     
     return all_passed
 
 def test_detector_creation():
-    """Teste que les détecteurs peuvent être instanciés."""
-    print("\n🧪 TEST INSTANCIATION DÉTECTEURS")
+    """Teste que les detecteurs peuvent etre instancies."""
+    print("\n[TEST] TEST INSTANCIATION DETECTEURS")
     print("=" * 60)
     
     try:
@@ -128,20 +128,20 @@ def test_detector_creation():
         for name, cls, kwargs in detectors:
             try:
                 detector = cls(**kwargs)
-                print(f"✅ {name}: instancié")
+                print(f"[OK] {name}: instancie")
             except Exception as e:
-                print(f"❌ {name}: {e}")
+                print(f"[ERROR] {name}: {e}")
                 all_passed = False
         
         return all_passed
     
     except Exception as e:
-        print(f"❌ Erreur détecteurs: {e}")
+        print(f"[ERROR] Erreur detecteurs: {e}")
         return False
 
 def test_benchmark_configuration():
     """Teste la configuration de benchmark."""
-    print("\n🧪 TEST CONFIGURATION BENCHMARK")
+    print("\n[TEST] TEST CONFIGURATION BENCHMARK")
     print("=" * 60)
     
     try:
@@ -155,35 +155,35 @@ def test_benchmark_configuration():
             output_dir="./test_results"
         )
         
-        print(f"✅ BenchmarkConfig créé:")
-        print(f"   - Vidéo: {config.video_path}")
-        print(f"   - Durée: {config.duration_seconds}s")
-        print(f"   - Modèles: {config.models}")
+        print(f"[OK] BenchmarkConfig cree:")
+        print(f"   - Video: {config.video_path}")
+        print(f"   - Duree: {config.duration_seconds}s")
+        print(f"   - Modeles: {config.models}")
         print(f"   - Sortie: {config.output_dir}")
         
-        # Vérifier création dossier
+        # Verifier creation dossier
         output_dir = Path(config.output_dir)
         if output_dir.exists():
-            print(f"✅ Dossier de sortie existe: {output_dir}")
+            print(f"[OK] Dossier de sortie existe: {output_dir}")
         else:
-            print(f"⚠️  Dossier de sortie créé à la volée")
+            print(f"[WARN]  Dossier de sortie cree a la volee")
         
         return True
     
     except Exception as e:
-        print(f"❌ Configuration benchmark: {e}")
+        print(f"[ERROR] Configuration benchmark: {e}")
         return False
 
 def main():
-    """Exécute tous les tests."""
-    print("🚀 TEST COMPLET DU SYSTÈME DE BENCHMARK")
+    """Execute tous les tests."""
+    print("[START] TEST COMPLET DU SYSTEME DE BENCHMARK")
     print("=" * 70)
     
     tests = [
         ("Imports", test_imports),
         ("Structures", test_structures),
         ("Configurations", test_config_files),
-        ("Détecteurs", test_detector_creation),
+        ("Detecteurs", test_detector_creation),
         ("Benchmark Config", test_benchmark_configuration),
     ]
     
@@ -194,38 +194,38 @@ def main():
             passed = test_func()
             results.append((test_name, passed))
         except Exception as e:
-            print(f"❌ Test {test_name} a échoué: {e}")
+            print(f"[ERROR] Test {test_name} a echoue: {e}")
             results.append((test_name, False))
     
-    # Résumé
-    print("\n" + "📊" * 25)
-    print("RÉSUMÉ DES TESTS")
+    # Resume
+    print("\n" + "[METRICS]" * 25)
+    print("RESUME DES TESTS")
     print("=" * 60)
     
     passed_count = sum(1 for _, passed in results if passed)
     total_count = len(results)
     
     for test_name, passed in results:
-        status = "✅" if passed else "❌"
+        status = "[OK]" if passed else "[ERROR]"
         print(f"{status} {test_name}")
     
-    print(f"\n🎯 {passed_count}/{total_count} tests réussis")
+    print(f"\n[TARGET] {passed_count}/{total_count} tests reussis")
     
     if passed_count == total_count:
-        print("\n✅ TOUS LES TESTS RÉUSSIS - Système de benchmark prêt !")
-        print("\n🎯 PROCHAINES ÉTAPES:")
-        print("1. 🧪 Lancer fast benchmark:")
+        print("\n[OK] TOUS LES TESTS REUSSIS - Systeme de benchmark pret !")
+        print("\n[TARGET] PROCHAINES ETAPES:")
+        print("1. [TEST] Lancer fast benchmark:")
         print("   python -m benchmarks fast --video ./path/to/video.mp4")
-        print("2. 📥 Télécharger vidéos de test:")
+        print("2. [DOWNLOAD] Telecharger videos de test:")
         print("   .\\scripts\\download_test_videos.ps1")
-        print("3. 📊 Voir documentation complète:")
+        print("3. [METRICS] Voir documentation complete:")
         print("   cat .\\benchmarks\\README.md")
     else:
-        print(f"\n⚠️  {total_count - passed_count} tests ont échoué")
-        print("\n🔧 CORRECTIONS NÉCESSAIRES:")
-        print("1. Vérifier l'installation: .\\install_local.ps1")
-        print("2. Vérifier les imports sentinel")
-        print("3. Vérifier les fichiers de configuration")
+        print(f"\n[WARN]  {total_count - passed_count} tests ont echoue")
+        print("\n[TOOL] CORRECTIONS NECESSAIRES:")
+        print("1. Verifier l'installation: .\\install_local.ps1")
+        print("2. Verifier les imports sentinel")
+        print("3. Verifier les fichiers de configuration")
     
     return passed_count == total_count
 

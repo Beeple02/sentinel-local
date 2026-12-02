@@ -4,13 +4,13 @@
   
 .DESCRIPTION
   Ce script installe Sentinel localement avec:
-  1. Clone du dépôt GitHub (ou utilisation du dépôt existant)
-  2. Installation des dépendances Python (hors ligne depuis cache pip si disponible)
-  3. Configuration des profils optimisés pour performance
+  1. Clone du depot GitHub (ou utilisation du depot existant)
+  2. Installation des dependances Python (hors ligne depuis cache pip si disponible)
+  3. Configuration des profils optimises pour performance
   4. Pas de connexion internet automatique - tout est manuel
   
-  Pour les mises à jour, un script séparé (update_check.ps1) permet de vérifier
-  manuellement quand VOUS décidez de vous connecter à internet.
+  Pour les mises a jour, un script separe (update_check.ps1) permet de verifier
+  manuellement quand VOUS decidez de vous connecter a internet.
 
 .EXAMPLE
   .\install_local.ps1
@@ -47,7 +47,7 @@ function Find-Python {
 }
 
 try {
-    # ---------------------------------------------------------------- 1. Vérif prérequis
+    # ---------------------------------------------------------------- 1. Verif prerequis
     Say "Verification des pre-requis"
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
         throw "Git est introuvable. Installe-le (winget install Git.Git) puis relance PowerShell."
@@ -59,7 +59,7 @@ try {
     $PyExe = $py[0]; $PyArgs = @(); if ($py.Count -gt 1) { $PyArgs = $py[1..($py.Count - 1)] }
     Write-Host "    git OK, python : $($py -join ' ')"
     
-    # ---------------------------------------------------------------- 2. Détection automatique du dépôt
+    # ---------------------------------------------------------------- 2. Detection automatique du depot
     # Si RepoDir est vide, utiliser le dossier courant s'il contient .git
     if ([string]::IsNullOrWhiteSpace($RepoDir)) {
         $currentDir = Get-Location
@@ -81,7 +81,7 @@ try {
                 }
             }
             if ([string]::IsNullOrWhiteSpace($RepoDir)) {
-                # Par défaut: Documents\sentinel-local
+                # Par defaut: Documents\sentinel-local
                 $RepoDir = Join-Path $HOME "Documents\sentinel-local"
                 Write-Host "    depot par defaut : $RepoDir" -ForegroundColor Gray
             }
@@ -99,10 +99,10 @@ try {
     } else {
         Set-Location $RepoDir
         Write-Host "    depot existant, reutilise"
-        # PAS de fetch automatique - l'utilisateur décide quand avec update_check.ps1
+        # PAS de fetch automatique - l'utilisateur decide quand avec update_check.ps1
     }
     
-    # Switch vers la branche demandée
+    # Switch vers la branche demandee
     $currentBranch = (git branch --show-current 2>$null)
     if ($currentBranch -ne $Branch) {
         $hasBranch = [bool](git branch --list $Branch)
@@ -127,12 +127,12 @@ try {
         Write-Host "    environnement virtuel deja present"
     }
     
-    # ---------------------------------------------------------------- 4. Dépendances
+    # ---------------------------------------------------------------- 4. Dependances
     if (-not $SkipDeps) {
         Say "Installation des dependances"
         
         if (Test-Path $VenvPy) {
-            # Mise à jour de pip
+            # Mise a jour de pip
             try {
                 Exec $VenvPy @("-m", "pip", "install", "--upgrade", "pip", "-q")
                 Write-Host "    pip mis a jour"
@@ -140,24 +140,24 @@ try {
                 Warn "Echec mise a jour pip, tentative de continuer..."
             }
             
-            # Essayer d'installer les dépendances (peut echouer hors ligne)
+            # Essayer d'installer les dependances (peut echouer hors ligne)
             Say "Installation des packages Sentinel..."
             try {
-                # Essayer d'abord avec cache pip (sans option spéciale)
+                # Essayer d'abord avec cache pip (sans option speciale)
                 Exec $VenvPy @("-m", "pip", "install", "-e", ".", "-q")
                 Write-Host "    dependances installees avec succes"
             } catch {
-                Warn "⚠️  Installation echouee (pas de connexion internet ou cache pip vide)"
+                Warn "[WARN]  Installation echouee (pas de connexion internet ou cache pip vide)"
                 Warn ""
                 Warn "DEUX OPTIONS POUR CONTINUER:"
                 Warn ""
-                Warn "1. **Avec internet** (recommandé):"
+                Warn "1. **Avec internet** (recommande):"
                 Warn "   .venv\Scripts\python.exe -m pip install -e .[dev,onnx]"
-                Warn "   (Connectez-vous à internet puis lancez cette commande)"
+                Warn "   (Connectez-vous a internet puis lancez cette commande)"
                 Warn ""
                 Warn "2. **Sans internet** (pour tester seulement):"
                 Warn "   .\run_fast.ps1 --source synthetic"
-                Warn "   (Teste avec video synthetique, pas besoin de dépendances)"
+                Warn "   (Teste avec video synthetique, pas besoin de dependances)"
                 Warn ""
                 Warn "Pour lancer les tests maintenant sans installation complete:"
                 Warn "   .\run_fast.ps1 --source synthetic --frames 50"
@@ -165,7 +165,7 @@ try {
         }
     }
     
-    # ---------------------------------------------------------------- 5. Création des profils optimisés
+    # ---------------------------------------------------------------- 5. Creation des profils optimises
     Say "Creation des profils optimises"
     
     # Profil motion detection rapide
@@ -225,26 +225,26 @@ recording_annotated = false
     # ---------------------------------------------------------------- 6. Scripts utilitaires
     Say "Configuration des scripts utilitaires"
     
-    # Script de lancement rapide - CORRIGÉ
+    # Script de lancement rapide - CORRIGE
     $runScript = @'
 <#
 .SYNOPSIS
-  Lance Sentinel avec le profil fast_motion optimisé pour performance max.
+  Lance Sentinel avec le profil fast_motion optimise pour performance max.
 
 .DESCRIPTION
   Lance Sentinel avec:
-  - HUD minimal (boîtes + trails seulement)
-  - Motion detection (pas besoin de modèle, fonctionne hors ligne)
-  - Résolution 640x360 optimisée pour FPS
-  - Configuration prête à l'emploi
+  - HUD minimal (boites + trails seulement)
+  - Motion detection (pas besoin de modele, fonctionne hors ligne)
+  - Resolution 640x360 optimisee pour FPS
+  - Configuration prete a l'emploi
 
-  Aucune connexion internet nécessaire.
+  Aucune connexion internet necessaire.
 
 .EXAMPLE
   .\run_fast.ps1                    # Lance avec webcam 0
   .\run_fast.ps1 --source 1        # Lance avec webcam 1
-  .\run_fast.ps1 --headless        # Lance sans fenêtre
-  .\run_fast.ps1 --frames 200      # Limite à 200 frames
+  .\run_fast.ps1 --headless        # Lance sans fenetre
+  .\run_fast.ps1 --frames 200      # Limite a 200 frames
 #>
 param([Parameter(ValueFromRemainingArguments = $true)]$Rest)
 
@@ -271,7 +271,7 @@ exit $LASTEXITCODE
     
     # ---------------------------------------------------------------- 7. Instructions finales
     Write-Host ""
-    Write-Host "✅ Installation locale terminee!" -ForegroundColor Green
+    Write-Host "[OK] Installation locale terminee!" -ForegroundColor Green
     Write-Host ""
     Write-Host "COMMANDES DISPONIBLES:"
     Write-Host ""
@@ -295,7 +295,7 @@ exit $LASTEXITCODE
     
 } catch {
     Write-Host ""
-    Write-Host "❌ ERREUR : $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "[ERROR] ERREUR : $($_.Exception.Message)" -ForegroundColor Red
     Write-Host "Stack: $($_.ScriptStackTrace)" -ForegroundColor Gray
     exit 1
 }

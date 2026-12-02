@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Benchmarks module pour Sentinel - Point d'entrée principal.
+Benchmarks module pour Sentinel - Point d'entree principal.
 
 Usage:
     python -m benchmarks [fast|slow] [options]
@@ -17,33 +17,33 @@ from benchmarks.slow_benchmark import ComprehensiveBenchmark, create_default_sce
 
 def main():
     parser = argparse.ArgumentParser(description="Benchmarks Sentinel")
-    subparsers = parser.add_subparsers(dest="command", help="Commande à exécuter")
+    subparsers = parser.add_subparsers(dest="command", help="Commande a executer")
     
     # Parser pour fast benchmark
     fast_parser = subparsers.add_parser("fast", help="Benchmark rapide (2-3 minutes)")
-    fast_parser.add_argument("--video", required=True, help="Chemin vers vidéo MP4")
-    fast_parser.add_argument("--duration", type=int, default=60, help="Durée benchmark en secondes")
+    fast_parser.add_argument("--video", required=True, help="Chemin vers video MP4")
+    fast_parser.add_argument("--duration", type=int, default=60, help="Duree benchmark en secondes")
     fast_parser.add_argument("--models", nargs="+", default=["motion", "yolo", "hybrid"], 
-                           help="Modèles à évaluer")
+                           help="Modeles a evaluer")
     fast_parser.add_argument("--output-dir", default="./benchmark_results", 
                            help="Dossier de sortie")
     
     # Parser pour slow benchmark
     slow_parser = subparsers.add_parser("slow", help="Benchmark complet (15-30 minutes)")
     slow_parser.add_argument("--videos-dir", default="./videos", 
-                           help="Dossier contenant les vidéos de test")
+                           help="Dossier contenant les videos de test")
     slow_parser.add_argument("--duration", type=int, default=300, 
-                           help="Durée max par scénario (secondes)")
+                           help="Duree max par scenario (secondes)")
     slow_parser.add_argument("--models", nargs="+", default=["motion", "yolo", "hybrid"], 
-                           help="Modèles à évaluer")
+                           help="Modeles a evaluer")
     slow_parser.add_argument("--scenario", choices=["all", "simple", "complex"], default="all",
-                           help="Type de scénario")
+                           help="Type de scenario")
     slow_parser.add_argument("--output-dir", default="./benchmark_results_comprehensive", 
                            help="Dossier de sortie")
     
-    # Parser pour analyse résultats
-    analyze_parser = subparsers.add_parser("analyze", help="Analyser résultats existants")
-    analyze_parser.add_argument("--results-dir", required=True, help="Dossier contenant les résultats")
+    # Parser pour analyse resultats
+    analyze_parser = subparsers.add_parser("analyze", help="Analyser resultats existants")
+    analyze_parser.add_argument("--results-dir", required=True, help="Dossier contenant les resultats")
     analyze_parser.add_argument("--format", choices=["summary", "detailed", "report"], default="summary",
                               help="Format d'analyse")
     
@@ -62,12 +62,12 @@ def main():
     
     else:
         # Mode interactif
-        print("🚀 BENCHMARKS SENTINEL")
+        print("[START] BENCHMARKS SENTINEL")
         print("=" * 50)
         print("\nChoix disponibles:")
         print("1. Fast Benchmark (2-3 minutes)")
         print("2. Slow Benchmark (15-30 minutes)")
-        print("3. Analyser résultats existants")
+        print("3. Analyser resultats existants")
         print("\nUsage:")
         print("  python -m benchmarks fast --video ./path/to/video.mp4")
         print("  python -m benchmarks slow --videos-dir ./videos")
@@ -76,47 +76,47 @@ def main():
 
 
 def analyze_results(results_dir: str, format: str = "summary"):
-    """Analyse les résultats de benchmark."""
+    """Analyse les resultats de benchmark."""
     import json
     import csv
     from pathlib import Path
     
     results_path = Path(results_dir)
     if not results_path.exists():
-        print(f"❌ Dossier non trouvé: {results_dir}")
+        print(f"[ERROR] Dossier non trouve: {results_dir}")
         return
     
-    # Chercher fichiers résultats
+    # Chercher fichiers resultats
     json_files = list(results_path.glob("*.json"))
     csv_files = list(results_path.glob("*.csv"))
     
     if not json_files and not csv_files:
-        print(f"❌ Aucun fichier résultat trouvé dans {results_dir}")
+        print(f"[ERROR] Aucun fichier resultat trouve dans {results_dir}")
         return
     
-    print(f"📊 ANALYSE RÉSULTATS ({format.upper()})")
+    print(f"[METRICS] ANALYSE RESULTATS ({format.upper()})")
     print("=" * 60)
     
     if format == "summary":
-        # Résumé simple
+        # Resume simple
         for csv_file in csv_files[:3]:  # Premiers 3 CSV
-            print(f"\n📈 {csv_file.name}:")
+            print(f"\n[CHART] {csv_file.name}:")
             try:
                 with open(csv_file, 'r', encoding='utf-8') as f:
                     reader = csv.reader(f)
                     header = next(reader)
                     print(f"   Champs: {', '.join(header)}")
                     
-                    # Lire premières lignes
+                    # Lire premieres lignes
                     for i, row in enumerate(reader):
                         if i >= 3:
                             break
                         print(f"   Ligne {i+1}: {row}")
             except Exception as e:
-                print(f"   ❌ Erreur lecture: {e}")
+                print(f"   [ERROR] Erreur lecture: {e}")
     
     elif format == "detailed":
-        # Analyse détaillée
+        # Analyse detaillee
         for json_file in json_files[:2]:
             print(f"\n📋 {json_file.name}:")
             try:
@@ -124,17 +124,17 @@ def analyze_results(results_dir: str, format: str = "summary"):
                     data = json.load(f)
                     
                     if "results" in data:
-                        print(f"   Scénarios: {len(data['results'])}")
+                        print(f"   Scenarios: {len(data['results'])}")
                         for scenario, models in data["results"].items():
-                            print(f"   - {scenario}: {len(models)} modèles")
+                            print(f"   - {scenario}: {len(models)} modeles")
             except Exception as e:
-                print(f"   ❌ Erreur lecture: {e}")
+                print(f"   [ERROR] Erreur lecture: {e}")
     
     elif format == "report":
-        # Générer rapport
-        print("\n🎯 RAPPORT SYNTHÉTIQUE")
+        # Generer rapport
+        print("\n[TARGET] RAPPORT SYNTHETIQUE")
         
-        # Collecter toutes les données
+        # Collecter toutes les donnees
         all_data = []
         for csv_file in csv_files:
             try:
@@ -146,9 +146,9 @@ def analyze_results(results_dir: str, format: str = "summary"):
                 pass
         
         if all_data:
-            # Analyser par modèle
+            # Analyser par modele
             models = set(row.get("model", "") for row in all_data)
-            print(f"   Modèles évalués: {', '.join(models)}")
+            print(f"   Modeles evalues: {', '.join(models)}")
             
             # Calculer moyennes
             for model in models:

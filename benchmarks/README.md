@@ -1,8 +1,8 @@
-# 🧪 BENCHMARKS SENTINEL
+# [TEST] BENCHMARKS SENTINEL
 
-Benchmarks complets pour évaluer les performances des détecteurs Sentinel.
+Benchmarks complets pour evaluer les performances des detecteurs Sentinel.
 
-## 🚀 LANCEMENT RAPIDE
+## [START] LANCEMENT RAPIDE
 
 ### 1. Installer Sentinel
 ```powershell
@@ -20,63 +20,63 @@ Benchmarks complets pour évaluer les performances des détecteurs Sentinel.
 .\benchmarks\run_benchmarks.ps1 -SlowOnly -Scenario all
 ```
 
-## 📊 ARCHITECTURE DES BENCHMARKS
+## [METRICS] ARCHITECTURE DES BENCHMARKS
 
 ### Fast Benchmark (`fast_benchmark.py`)
-- **Durée**: 60 secondes par défaut
-- **Modèles évalués**: Motion, YOLO, Hybrid
-- **Métriques clés**: FPS, latence, précision, rappel, F1-score
+- **Duree**: 60 secondes par defaut
+- **Modeles evalues**: Motion, YOLO, Hybrid
+- **Metriques cles**: FPS, latence, precision, rappel, F1-score
 - **Sortie**: CSV, JSON, rapport Markdown
 
 ### Slow/Comprehensive Benchmark (`slow_benchmark.py`)
-- **Durée**: 5 minutes par scénario
-- **Scénarios**: Simple, multiple personnes, faible lumière, fond dynamique, occlusions
-- **Métriques avancées**: AP@0.5, distribution latence, stabilité tracking, utilisation CPU/mémoire
-- **Sortie**: Rapport exécutif détaillé avec recommandations
+- **Duree**: 5 minutes par scenario
+- **Scenarios**: Simple, multiple personnes, faible lumiere, fond dynamique, occlusions
+- **Metriques avancees**: AP@0.5, distribution latence, stabilite tracking, utilisation CPU/memoire
+- **Sortie**: Rapport executif detaille avec recommandations
 
-## 🎯 SCÉNARIOS DE TEST
+## [TARGET] SCENARIOS DE TEST
 
-| Scénario | Difficulté | Caractéristiques |
+| Scenario | Difficulte | Caracteristiques |
 |----------|------------|------------------|
-| `simple_walking` | Facile | Personne seule, fond uniforme, bon éclairage |
+| `simple_walking` | Facile | Personne seule, fond uniforme, bon eclairage |
 | `multiple_persons` | Moyenne | Plusieurs personnes, interactions, occlusions partielles |
-| `low_light` | Difficile | Lumière faible, bruit, ombres |
+| `low_light` | Difficile | Lumiere faible, bruit, ombres |
 | `dynamic_background` | Difficile | Fond en mouvement (arbres, drapeaux) |
-| `occlusion_test` | Difficile | Occlusions totales/partielles, réapparitions |
+| `occlusion_test` | Difficile | Occlusions totales/partielles, reapparitions |
 
-## 📈 MÉTRIQUES ÉVALUÉES
+## [CHART] METRIQUES EVALUEES
 
 ### Performance
 - **FPS moyen** et distribution (5-95 percentile)
 - **Latence** par frame (moyenne, std, 95th percentile)
 - **Jitter** (variation de latence)
 
-### Précision Détection
-- **Précision (Precision)** = TP / (TP + FP)
+### Precision Detection
+- **Precision (Precision)** = TP / (TP + FP)
 - **Rappel (Recall)** = TP / (TP + FN)
 - **F1-Score** = 2 × (Precision × Recall) / (Precision + Recall)
-- **AP@0.5** (Average Precision à IoU 0.5)
+- **AP@0.5** (Average Precision a IoU 0.5)
 
-### Qualité Détection
-- **Stabilité** (variation nombre détections/frame)
-- **Confiance moyenne** des détections
+### Qualite Detection
+- **Stabilite** (variation nombre detections/frame)
+- **Confiance moyenne** des detections
 - **Taille moyenne** des bounding boxes
 
-### Ressources Système
+### Ressources Systeme
 - **Utilisation CPU** (%) moyenne et pic
-- **Utilisation mémoire** (MB) moyenne et pic
+- **Utilisation memoire** (MB) moyenne et pic
 
-## 📁 STRUCTURE DES RÉSULTATS
+## [FOLDER] STRUCTURE DES RESULTATS
 
 ```
 benchmark_results/
-├── benchmark_fast_20261201_143022.csv     # Données agrégées
-├── benchmark_fast_20261201_143022.json    # Données complètes
+├── benchmark_fast_20261201_143022.csv     # Donnees agregees
+├── benchmark_fast_20261201_143022.json    # Donnees completes
 ├── benchmark_fast_20261201_143022.md      # Rapport lisible
-└── logs/                                  # Logs détaillés (optionnel)
+└── logs/                                  # Logs detailles (optionnel)
 ```
 
-## 🛠️ UTILISATION AVANCÉE
+## 🛠️ UTILISATION AVANCEE
 
 ### Via Python Module
 ```python
@@ -86,7 +86,7 @@ python -m benchmarks fast --video ./videos/test.mp4 --duration 120
 # Slow benchmark
 python -m benchmarks slow --videos-dir ./videos --scenario complex
 
-# Analyser résultats
+# Analyser resultats
 python -m benchmarks analyze --results-dir ./benchmark_results
 ```
 
@@ -101,27 +101,27 @@ python -m benchmarks analyze --results-dir ./benchmark_results
 # Slow benchmark seulement
 .\benchmarks\run_benchmarks.ps1 -SlowOnly -Scenario simple
 
-# Durée personnalisée
+# Duree personnalisee
 .\benchmarks\run_benchmarks.ps1 -FastDuration 30 -SlowDuration 180
 ```
 
-### Télécharger vidéos de test
+### Telecharger videos de test
 ```powershell
 .\scripts\download_test_videos.ps1
 .\scripts\download_test_videos.ps1 -OstrichOnly
 ```
 
-## 🔧 CONFIGURATION
+## [TOOL] CONFIGURATION
 
 ### Variables d'environnement
 ```powershell
-# Cibler FPS spécifique
+# Cibler FPS specifique
 $env:SENTINEL_TARGET_FPS = "15"
 
-# Activer logs détaillés
+# Activer logs detailles
 $env:SENTINEL_BENCHMARK_DEBUG = "1"
 
-# Dossier ground truth personnalisé
+# Dossier ground truth personnalise
 $env:SENTINEL_GROUND_TRUTH_DIR = ".\datasets\ground_truth_v2"
 ```
 
@@ -130,63 +130,63 @@ $env:SENTINEL_GROUND_TRUTH_DIR = ".\datasets\ground_truth_v2"
 - `configs/benchmark_motion.toml` - Configuration motion detection
 - `configs/hybrid_person.toml` - Configuration hybride
 
-## 🎯 CRITÈRES DE SUCCÈS
+## [TARGET] CRITERES DE SUCCES
 
-| Modèle | FPS Minimum | F1-Score Minimum | CPU Max |
+| Modele | FPS Minimum | F1-Score Minimum | CPU Max |
 |--------|-------------|------------------|---------|
 | **Production** | ≥ 15 FPS | ≥ 0.8 | ≤ 70% |
 | **Acceptable** | ≥ 10 FPS | ≥ 0.7 | ≤ 80% |
 | **Baseline** | ≥ 5 FPS | ≥ 0.6 | ≤ 90% |
 
-## 📝 EXEMPLE DE RAPPORT
+## [NOTE] EXEMPLE DE RAPPORT
 
 ```markdown
 # RAPPORT BENCHMARK FAST - Sentinel
 
-## 🏆 RÉSUMÉ DES PERFORMANCES
+## [WINNER] RESUME DES PERFORMANCES
 
-| Modèle | FPS | Latence | Précision | Rappel | F1 |
+| Modele | FPS | Latence | Precision | Rappel | F1 |
 |--------|-----|---------|-----------|--------|----|
 | hybrid | 18.2 | 55ms | 0.85 | 0.82 | 0.83 |
 | yolo | 12.5 | 80ms | 0.88 | 0.80 | 0.84 |
 | motion | 45.3 | 22ms | 0.65 | 0.90 | 0.75 |
 
-## 🎯 RECOMMANDATIONS
+## [TARGET] RECOMMANDATIONS
 
-1. **Pour surveillance temps réel**: hybrid (18 FPS, F1 0.83)
-2. **Pour précision maximale**: yolo (F1 0.84, plus lent)
-3. **Pour performance brute**: motion (45 FPS, moins précis)
+1. **Pour surveillance temps reel**: hybrid (18 FPS, F1 0.83)
+2. **Pour precision maximale**: yolo (F1 0.84, plus lent)
+3. **Pour performance brute**: motion (45 FPS, moins precis)
 ```
 
-## 🔍 DÉPANNAGE
+## [FIND] DEPANNAGE
 
-### Problèmes courants
+### Problemes courants
 ```powershell
-# 1. Environnement non installé
-❌ Solution: .\install_local.ps1
+# 1. Environnement non installe
+[ERROR] Solution: .\install_local.ps1
 
-# 2. Vidéos manquantes
-❌ Solution: .\scripts\download_test_videos.ps1
+# 2. Videos manquantes
+[ERROR] Solution: .\scripts\download_test_videos.ps1
 
-# 3. Modèles YOLO manquants
-❌ Solution: Télécharge automatiquement `yolov8n.pt`
+# 3. Modeles YOLO manquants
+[ERROR] Solution: Telecharge automatiquement `yolov8n.pt`
 
-# 4. Problèmes mémoire
-❌ Solution: Réduire --duration ou --video-buffer-size
+# 4. Problemes memoire
+[ERROR] Solution: Reduire --duration ou --video-buffer-size
 ```
 
-### Logs détaillés
+### Logs detailles
 ```powershell
 $env:SENTINEL_BENCHMARK_DEBUG = "1"
 .\benchmarks\run_benchmarks.ps1 2>&1 | Tee-Object benchmark.log
 ```
 
-## 📚 RESSOURCES
+## [DOCS] RESSOURCES
 
 - [Documentation Sentinel](../README.md)
 - [Guide d'installation](../INSTALL_GUIDE_FR.md)
-- [Dépannage](../TROUBLESHOOTING_GUIDE.md)
+- [Depannage](../TROUBLESHOOTING_GUIDE.md)
 
 ---
 
-*Benchmark Suite v1.0 - Optimisée pour évaluation objective des capacités des modèles de détection*
+*Benchmark Suite v1.0 - Optimisee pour evaluation objective des capacites des modeles de detection*

@@ -1,25 +1,25 @@
-# 🎯 BENCHMARKS SENTINEL - Guide Complet
+# [TARGET] BENCHMARKS SENTINEL - Guide Complet
 
-Guide pour lancer des benchmarks sérieux qui évaluent réellement les capacités des modèles.
+Guide pour lancer des benchmarks serieux qui evaluent reellement les capacites des modeles.
 
-## 🚀 DÉMARAGE RAPIDE
+## [START] DEMARAGE RAPIDE
 
 ### 1. Installer et tester l'environnement
 ```powershell
-# Installation complète
+# Installation complete
 .\install_local.ps1
 
-# Test rapide du système
+# Test rapide du systeme
 .\benchmarks\quick_test.ps1
 ```
 
-### 2. Préparer les données de test
+### 2. Preparer les donnees de test
 ```powershell
-# Option A: Télécharger vidéos de test publiques
+# Option A: Telecharger videos de test publiques
 .\scripts\download_test_videos.ps1
 
-# Option B: Utiliser tes vidéos Ostrich
-# - Place tes vidéos dans .\videos\
+# Option B: Utiliser tes videos Ostrich
+# - Place tes videos dans .\videos\
 # - Place le ground truth v2 dans .\datasets\ground_truth_v2\
 ```
 
@@ -35,110 +35,110 @@ Guide pour lancer des benchmarks sérieux qui évaluent réellement les capacit�
 .\benchmarks\run_benchmarks.ps1 -SlowOnly -Scenario complex
 ```
 
-## 📊 ARCHITECTURE DES BENCHMARKS
+## [METRICS] ARCHITECTURE DES BENCHMARKS
 
-J'ai développé un système complet de benchmark avec deux niveaux:
+J'ai developpe un systeme complet de benchmark avec deux niveaux:
 
-### 🧪 **Fast Benchmark** (`fast_benchmark.py`)
-- **Durée**: 60 secondes par défaut
-- **Objectif**: Évaluation rapide des 3 modèles
-- **Métriques**: FPS, latence, précision, rappel, F1-score
+### [TEST] **Fast Benchmark** (`fast_benchmark.py`)
+- **Duree**: 60 secondes par defaut
+- **Objectif**: Evaluation rapide des 3 modeles
+- **Metriques**: FPS, latence, precision, rappel, F1-score
 - **Temps**: 2-3 minutes par test
 
-### 🐌 **Slow/Comprehensive Benchmark** (`slow_benchmark.py`)
-- **Durée**: 5 minutes par scénario
-- **Objectif**: Analyse exhaustive avec 5 scénarios réalistes
-- **Métriques avancées**: 
+### [SLOW] **Slow/Comprehensive Benchmark** (`slow_benchmark.py`)
+- **Duree**: 5 minutes par scenario
+- **Objectif**: Analyse exhaustive avec 5 scenarios realistes
+- **Metriques avancees**: 
   - AP@0.5 (Average Precision)
   - Distribution latence (5-95 percentile)
-  - Stabilité tracking
-  - Utilisation CPU/mémoire
-  - Analyse faux positifs/négatifs
-- **Temps**: 15-30 minutes pour série complète
+  - Stabilite tracking
+  - Utilisation CPU/memoire
+  - Analyse faux positifs/negatifs
+- **Temps**: 15-30 minutes pour serie complete
 
-## 🎯 SCÉNARIOS RÉALISTES IMPLÉMENTÉS
+## [TARGET] SCENARIOS REALISTES IMPLEMENTES
 
-| Scénario | Difficulté | Évaluation |
+| Scenario | Difficulte | Evaluation |
 |----------|------------|------------|
 | **Simple Walking** | Facile | Personne seule, fond uniforme |
 | **Multiple Persons** | Moyenne | Interactions, occlusions partielles |
-| **Low Light** | Difficile | Faible éclairage, bruit, ombres |
+| **Low Light** | Difficile | Faible eclairage, bruit, ombres |
 | **Dynamic Background** | Difficile | Arbres/feuilles en mouvement |
-| **Occlusion Test** | Difficile | Occlusions totales et réapparitions |
+| **Occlusion Test** | Difficile | Occlusions totales et reapparitions |
 
-Chaque scénario génère:
-- Métriques détaillées par modèle
+Chaque scenario genere:
+- Metriques detaillees par modele
 - Rapports comparatifs
-- Recommandations spécifiques
+- Recommandations specifiques
 
-## 📈 MÉTRIQUES D'ÉVALUATION SÉRIEUSES
+## [CHART] METRIQUES D'EVALUATION SERIEUSES
 
 ### Performance Temporelle
 前景 - **FPS moyen** avec distribution (5-95 percentile)
 前景 - **Latence par frame** (moyenne, std, pire cas)
 前景 - **Jitter** (variation de latence)
 
-### Qualité de Détection
-前景 - **Précision/Recall/F1-Score** avec ground truth
-前景 - **AP@0.5** (Average Precision à IoU 0.5)
-前景 - **Stabilité tracking** (variation détections frame)
+### Qualite de Detection
+前景 - **Precision/Recall/F1-Score** avec ground truth
+前景 - **AP@0.5** (Average Precision a IoU 0.5)
+前景 - **Stabilite tracking** (variation detections frame)
 
 ### Utilisation Ressources
 前景 - **CPU (%** moyenne et pic)
-前景 - **Mémoire (MB** moyenne et pic)
+前景 - **Memoire (MB** moyenne et pic)
 
-## 🏆 CRITÈRES DE SUCCÈS OBJECTIFS
+## [WINNER] CRITERES DE SUCCES OBJECTIFS
 
-Pour qu'un modèle soit considéré "bon", il doit atteindre:
+Pour qu'un modele soit considere "bon", il doit atteindre:
 
 ### Niveau Production
-- **≥ 15 FPS** (temps réel fluide)
-- **≥ 0.8 F1-Score** (bonne précision globale)
-- **≤ 70% CPU** (efficacité ressources)
+- **≥ 15 FPS** (temps reel fluide)
+- **≥ 0.8 F1-Score** (bonne precision globale)
+- **≤ 70% CPU** (efficacite ressources)
 
 ### Niveau Acceptable
-- **≥ 10 FPS** (utilisable en temps réel)
-- **≥ 0.7 F1-Score** (précision correcte)
+- **≥ 10 FPS** (utilisable en temps reel)
+- **≥ 0.7 F1-Score** (precision correcte)
 - **≤ 80% CPU**
 
 ### Niveau Baseline
 - **≥ 5 FPS** (minimum fonctionnel)
-- **≥ 0.6 F1-Score** (détection basique)
+- **≥ 0.6 F1-Score** (detection basique)
 - **≤ 90% CPU**
 
-## 📁 STRUCTURE DES RÉSULTATS
+## [FOLDER] STRUCTURE DES RESULTATS
 
 ```
 benchmark_results/
-├── benchmark_fast_20261201_143022.csv     # Données agrégées
-├── benchmark_fast_20261201_143022.json    # Données complètes JSON
+├── benchmark_fast_20261201_143022.csv     # Donnees agregees
+├── benchmark_fast_20261201_143022.json    # Donnees completes JSON
 ├── benchmark_fast_20261201_143022.md      # Rapport lisible
-├── benchmark_comprehensive_...json        # Résultats complets
-├── benchmark_summary_...csv               # Tableau récapitulatif
-└── benchmark_report_...md                 # Rapport exécutif
+├── benchmark_comprehensive_...json        # Resultats complets
+├── benchmark_summary_...csv               # Tableau recapitulatif
+└── benchmark_report_...md                 # Rapport executif
 ```
 
-**Le rapport exécutif inclut:**
-- Classement général des modèles
-- Analyse par scénario
+**Le rapport executif inclut:**
+- Classement general des modeles
+- Analyse par scenario
 - Recommandations par use case
-- Conclusion avec modèle recommandé
+- Conclusion avec modele recommande
 
-## 🛠️ UTILISATION AVANCÉE
+## 🛠️ UTILISATION AVANCEE
 
 ### Via Python Module
 ```powershell
-# Lancer fast benchmark avec vidéo spécifique
+# Lancer fast benchmark avec video specifique
 .\.venv\Scripts\python.exe -m benchmarks fast --video ".\videos\ostrich_walking.mp4" --duration 120
 
 # Lancer slow benchmark complet
 .\.venv\Scripts\python.exe -m benchmarks slow --videos-dir ".\videos" --scenario all
 
-# Analyser résultats existants
+# Analyser resultats existants
 .\.venv\Scripts\python.exe -m benchmarks analyze --results-dir ".\benchmark_results" --format report
 ```
 
-### Via Script PowerShell (recommandé)
+### Via Script PowerShell (recommande)
 ```powershell
 # Benchmark complet avec ground truth Ostrich v2
 .\benchmarks\run_benchmarks.ps1 `
@@ -147,62 +147,62 @@ benchmark_results/
     -FastDuration 90 `
     -SlowDuration 300
 
-# Personnaliser modèles testés
+# Personnaliser modeles testes
 .\.venv\Scripts\python.exe -m benchmarks fast `
     --video ".\videos\your_video.mp4" `
     --models motion hybrid  # Seulement motion et hybrid
 ```
 
-## 🔧 CONFIGURATION PERSONNALISÉE
+## [TOOL] CONFIGURATION PERSONNALISEE
 
 ### Variables d'environnement
 ```powershell
-# Cibler FPS spécifique
+# Cibler FPS specifique
 $env:SENTINEL_TARGET_FPS = "20"
 
-# Activer logs détaillés
+# Activer logs detailles
 $env:SENTINEL_BENCHMARK_DEBUG = "1"
 
-# Chemin ground truth personnalisé
+# Chemin ground truth personnalise
 $env:SENTINEL_GROUND_TRUTH_DIR = ".\datasets\ground_truth_v2"
 ```
 
 ### Fichiers de configuration existants
 - `configs/benchmark_light.toml` - Configuration baseline YOLO
 - `configs/benchmark_motion.toml` - Configuration motion detection
-- `configs/hybrid_person.toml` - Configuration hybride optimisée
+- `configs/hybrid_person.toml` - Configuration hybride optimisee
 
-## 📝 EXEMPLE DE SORTIE ATTENDUE
+## [NOTE] EXEMPLE DE SORTIE ATTENDUE
 
 ```
-🚀 BENCHMARK COMPLET TERMINÉ!
-📊 15 tests effectués avec succès
+[START] BENCHMARK COMPLET TERMINE!
+[METRICS] 15 tests effectues avec succes
 
-🏆 CLASSEMENT GÉNÉRAL:
-| Modèle  | Score | FPS Moyen | F1 Moyen | Recommandation |
+[WINNER] CLASSEMENT GENERAL:
+| Modele  | Score | FPS Moyen | F1 Moyen | Recommandation |
 |---------|-------|-----------|----------|----------------|
-| hybrid  | 0.87  | 18.2      | 0.83     | 🏆 MEILLEUR    |
-| yolo    | 0.79  | 12.5      | 0.84     | ✅ TRÈS BON    |
-| motion  | 0.62  | 45.3      | 0.75     | ⚠️ ACCEPTABLE  |
+| hybrid  | 0.87  | 18.2      | 0.83     | [WINNER] MEILLEUR    |
+| yolo    | 0.79  | 12.5      | 0.84     | [OK] TRES BON    |
+| motion  | 0.62  | 45.3      | 0.75     | [WARN] ACCEPTABLE  |
 
-🎯 RECOMMANDATIONS:
-• Surveillance temps réel: hybrid (18 FPS, F1 0.83)
-• Précision maximale: yolo (F1 0.84, plus lent)
-• Performance brute: motion (45 FPS, moins précis)
+[TARGET] RECOMMANDATIONS:
+• Surveillance temps reel: hybrid (18 FPS, F1 0.83)
+• Precision maximale: yolo (F1 0.84, plus lent)
+• Performance brute: motion (45 FPS, moins precis)
 ```
 
-## 🎯 POUR TON CAS (Ostrich Ground Truth v2)
+## [TARGET] POUR TON CAS (Ostrich Ground Truth v2)
 
-### Étape 1: Préparer les données
+### Etape 1: Preparer les donnees
 ```powershell
-# 1. Extraire résultats Ostrich v2 de Colab
-# 2. Placer vidéos dans .\videos\
+# 1. Extraire resultats Ostrich v2 de Colab
+# 2. Placer videos dans .\videos\
 # 3. Placer JSON ground truth dans .\datasets\ground_truth_v2\
 ```
 
-### Étape 2: Lancer évaluation sérieuse
+### Etape 2: Lancer evaluation serieuse
 ```powershell
-# Évaluation complète avec ground truth v2
+# Evaluation complete avec ground truth v2
 .\benchmarks\run_benchmarks.ps1 -Scenario all -SlowDuration 300
 
 # Ou script par script
@@ -213,71 +213,71 @@ $env:SENTINEL_GROUND_TRUTH_DIR = ".\datasets\ground_truth_v2"
     --output-dir ".\benchmark_results_ostrich_v2"
 ```
 
-### Étape 3: Analyser résultats
+### Etape 3: Analyser resultats
 ```powershell
-# Générer rapport exécutif
+# Generer rapport executif
 .\.venv\Scripts\python.exe -m benchmarks analyze `
     --results-dir ".\benchmark_results_ostrich_v2" `
     --format report > evaluation_finale.md
 ```
 
-## 🔍 DÉPANNAGE
+## [FIND] DEPANNAGE
 
-### Problèmes courants
+### Problemes courants
 ```powershell
-# 1. Python non trouvé
-❌ Solution: .\install_local.ps1
+# 1. Python non trouve
+[ERROR] Solution: .\install_local.ps1
 
-# 2. Vidéos manquantes
-❌ Solution: .\scripts\download_test_videos.ps1 -OstrichOnly
+# 2. Videos manquantes
+[ERROR] Solution: .\scripts\download_test_videos.ps1 -OstrichOnly
 
 # 3. Memory error
-❌ Solution: Réduire --duration ou buffer size
+[ERROR] Solution: Reduire --duration ou buffer size
 
 # 4. Import errors
-❌ Solution: .\benchmarks\quick_test.ps1 pour diagnostiquer
+[ERROR] Solution: .\benchmarks\quick_test.ps1 pour diagnostiquer
 ```
 
-### Logs détaillés
+### Logs detailles
 ```powershell
 $env:SENTINEL_BENCHMARK_DEBUG = "1"
 .\benchmarks\run_benchmarks.ps1 2>&1 | Tee-Object benchmark_complet.log
 ```
 
-## 📚 RESSOURCES
+## [DOCS] RESSOURCES
 
-- `./benchmarks/README.md` - Documentation détaillée
+- `./benchmarks/README.md` - Documentation detaillee
 - `./benchmarks/test_benchmark.py` - Tests unitaires
-- `./benchmarks/quick_test.ps1` - Test rapide système
-- `./scripts/download_test_videos.ps1` - Téléchargement données
+- `./benchmarks/quick_test.ps1` - Test rapide systeme
+- `./scripts/download_test_videos.ps1` - Telechargement donnees
 - `./configs/` - Configurations benchmark
 
-## 🏁 PROCHAINES ÉTAPES APRÈS BENCHMARK
+## [FINISH] PROCHAINES ETAPES APRES BENCHMARK
 
-1. **📊 Analyser résultats**: Comparer FPS vs F1-Score
-2. **⚙️ Optimiser modèles**: Ajuster paramètres dans `configs/`
-3. **🔧 Améliorer détecteurs**: Basé sur analyse faux positifs
-4. **🏭 Déployer meilleur modèle**: Configuration production
+1. **[METRICS] Analyser resultats**: Comparer FPS vs F1-Score
+2. **[CONFIG] Optimiser modeles**: Ajuster parametres dans `configs/`
+3. **[TOOL] Ameliorer detecteurs**: Base sur analyse faux positifs
+4. **🏭 Deployer meilleur modele**: Configuration production
 
 ---
 
-## 🎯 COMMANDES FINALES POUR TOI
+## [TARGET] COMMANDES FINALES POUR TOI
 
 ```powershell
-# 1. Tester le système
+# 1. Tester le systeme
 .\benchmarks\quick_test.ps1
 
-# 2. Lancer benchmark complet (attends-toi à 20-30 min)
+# 2. Lancer benchmark complet (attends-toi a 20-30 min)
 .\benchmarks\run_benchmarks.ps1 -Scenario all
 
-# 3. Analyser résultats
+# 3. Analyser resultats
 .\.venv\Scripts\python.exe -m benchmarks analyze `
     --results-dir ".\benchmark_results" `
     --format report
 ```
 
-**Ce benchmark sérieux te donnera une évaluation objective et complète des capacités réelles de tes modèles Sentinel!** ✅
+**Ce benchmark serieux te donnera une evaluation objective et complete des capacites reelles de tes modeles Sentinel!** [OK]
 
 ---
 
-*Système de benchmark v1.0 - Développé pour des évaluations objectives et reproductibles*
+*Systeme de benchmark v1.0 - Developpe pour des evaluations objectives et reproductibles*
