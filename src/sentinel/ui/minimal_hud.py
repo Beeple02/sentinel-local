@@ -28,6 +28,8 @@ class MinimalHUD:
         self._mouse_ready = False
         self.fps = 0
         self.latency = 0
+        self.mode = "DAY"
+        self.sweep_enabled = False
     
     def _mouse(self, event, x, y, _flags, _param):
         """Gestion simple de la souris: clic pour verrouiller une cible."""
