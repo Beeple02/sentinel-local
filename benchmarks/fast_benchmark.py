@@ -586,8 +586,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     
     # Verifier fichier video
-    if not os.path.exists(args.video):
+    if not os.path.isfile(args.video):
         print(f"[ERROR] Fichier video non trouve: {args.video}")
+        print("   Utilise une video MP4 reelle, par exemple: videos\\BDCdroneE1.mp4")
         sys.exit(1)
 
     # Creer configuration

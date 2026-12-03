@@ -11,6 +11,8 @@ param(
     [string]$OutputDir = "./benchmark_results"
 )
 
+$benchmarkFailed = $false
+
 Write-Host "[LANCEMENT BENCHMARKS SENTINEL]" -ForegroundColor Cyan
 Write-Host "========================================"
 
@@ -22,13 +24,24 @@ if (-not (Test-Path $venvPath)) {
     exit 1
 }
 
-# Verifier video
+# Choisir une video reelle (pas de source synthetique)
+$videosDir = "./videos"
 if ($VideoPath -and -not (Test-Path $VideoPath)) {
     Write-Host "[ERREUR] Fichier video non trouve: $VideoPath" -ForegroundColor Red
-    Write-Host "   Utilise une video MP4 existante ou" -ForegroundColor Yellow
-    Write-Host "   Execute sans --VideoPath pour utiliser la video synthetique" -ForegroundColor Yellow
     exit 1
 }
+if (-not $VideoPath -and (Test-Path $videosDir)) {
+    $firstVideo = Get-ChildItem $videosDir -Filter *.mp4 | Sort-Object Name | Select-Object -First 1
+    if ($firstVideo) {
+        $VideoPath = $firstVideo.FullName
+    }
+}
+if (-not $VideoPath) {
+    Write-Host "[ERREUR] Aucune video MP4 trouvee." -ForegroundColor Red
+    Write-Host "   Place une video dans .\videos ou utilise -VideoPath <fichier.mp4>" -ForegroundColor Yellow
+    exit 1
+}
+Write-Host "[VIDEO] Video: $(Split-Path $VideoPath -Leaf)" -ForegroundColor White
 
 # Creer dossier resultats
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
@@ -37,25 +50,16 @@ New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 if (-not $SlowOnly) {
     Write-Host "`n[FAST] LANCEMENT FAST BENCHMARK (2-3 minutes)" -ForegroundColor Green
     Write-Host "----------------------------------------"
-    
-    if ($VideoPath) {
-        Write-Host "[VIDEO] Video: $(Split-Path $VideoPath -Leaf)" -ForegroundColor White
-        & $venvPath -m benchmarks.fast_benchmark `
-            --video $VideoPath `
-            --duration $FastDuration `
-            --output-dir $OutputDir
-    } else {
-        Write-Host "[INFO] Utilisation video synthetique" -ForegroundColor White
-        # Lancer avec source synthetique via sentinel
-        & $venvPath -m benchmarks.fast_benchmark `
-            --video "synthetic" `
-            --duration $FastDuration `
-            --models motion,yolo,hybrid `
-            --output-dir $OutputDir
-    }
-    
+
+    & $venvPath -m benchmarks.fast_benchmark `
+        --video $VideoPath `
+        --duration $FastDuration `
+        --models "motion,yolo,hybrid" `
+        --output-dir $OutputDir
+
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[ERREUR] Fast Benchmark a echoue" -ForegroundColor Red
+        $benchmarkFailed = $true
     } else {
         Write-Host "[OK] Fast Benchmark termine avec succes" -ForegroundColor Green
     }
@@ -63,6 +67,9 @@ if (-not $SlowOnly) {
 
 # Pause entre benchmarks
 if ($FastOnly -and -not $SlowOnly) {
+    if ($benchmarkFailed) {
+        exit 1
+    }
     Write-Host "`n[INFO] Fast Benchmark seulement - termine!" -ForegroundColor Cyan
     exit 0
 }
@@ -74,73 +81,34 @@ Start-Sleep -Seconds 10
 if (-not $FastOnly) {
     Write-Host "`n[SLOW] LANCEMENT SLOW BENCHMARK COMPLET (15-30 minutes)" -ForegroundColor Magenta
     Write-Host "------------------------------------------------"
-    
-    # Verifier si on a des videos dans ./videos
-    $videosDir = "./videos"
+
     if (Test-Path $videosDir) {
-        $videoCount = (Get-ChildItem $videosDir -Filter *.mp4).Count
-        Write-Host "[VIDEOS] $videoCount video(s) trouvee(s) dans ./videos" -ForegroundColor White
-        
+        $videoFiles = @(Get-ChildItem $videosDir -Filter *.mp4)
+        if ($videoFiles.Count -eq 0) {
+            Write-Host "[ERREUR] Aucune video MP4 dans $videosDir" -ForegroundColor Red
+            exit 1
+        }
+        Write-Host "[VIDEOS] $($videoFiles.Count) video(s) trouvee(s) dans $videosDir" -ForegroundColor White
         & $venvPath -m benchmarks.slow_benchmark `
             --videos-dir $videosDir `
             --duration $SlowDuration `
-            --models motion,yolo,hybrid `
+            --models motion yolo hybrid `
             --output-dir $OutputDir `
             --scenario $Scenario
     } else {
-        Write-Host "[WARN] Dossier ./videos non trouve" -ForegroundColor Yellow
-        Write-Host "   Cree un dossier 'videos' avec des videos MP4 de test" -ForegroundColor White
-        
-        # Utiliser video unique si fournie
-        if ($VideoPath) {
-            Write-Host "[VIDEO] Utilisation video unique pour benchmark complet" -ForegroundColor White
-            & $venvPath -m benchmarks.slow_benchmark `
-                --videos-dir (Split-Path $VideoPath -Parent) `
-                --duration $SlowDuration `
-                --models motion,yolo,hybrid `
-                --scenario "simple" `
-                --output-dir $OutputDir
-        } else {
-            Write-Host "[INFO] Utilisation scenarios synthetiques" -ForegroundColor White
-            # Creer un dossier temporaire avec un fichier factice
-            $tempDir = "./temp_benchmark_videos"
-            New-Item -ItemType Directory -Force -Path $tempDir | Out-Null
-            
-            & $venvPath -c "
-import sys
-sys.path.insert(0, '.')
-from benchmarks.slow_benchmark import (
-    ComprehensiveBenchmark, Scenario, BenchmarkConfig
-)
-
-# Creer scenario synthetique
-scenario = Scenario(
-    name='synthetic_test',
-    description='Test synthetique avec detecteur interne',
-    video_path='synthetic',
-    duration_seconds=$SlowDuration,
-    difficulty='medium'
-)
-
-config = BenchmarkConfig(
-    scenarios=[scenario],
-    models=['motion', 'yolo', 'hybrid'],
-    output_dir='$OutputDir'
-)
-
-benchmark = ComprehensiveBenchmark(config)
-results = benchmark.run_comprehensive_benchmark()
-if results:
-    benchmark.save_comprehensive_results(results)
-    print('[OK] Benchmark synthetique termine')
-else:
-    print('[ERREUR] Echec benchmark synthetique')
-"
-        }
+        Write-Host "[WARN] Dossier $videosDir non trouve" -ForegroundColor Yellow
+        Write-Host "[VIDEO] Utilisation de la video unique pour le benchmark complet" -ForegroundColor White
+        & $venvPath -m benchmarks.slow_benchmark `
+            --video $VideoPath `
+            --duration $SlowDuration `
+            --models motion yolo hybrid `
+            --output-dir $OutputDir `
+            --scenario $Scenario
     }
-    
+
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[ERREUR] Slow Benchmark a echoue" -ForegroundColor Red
+        $benchmarkFailed = $true
     } else {
         Write-Host "[OK] Slow Benchmark termine avec succes" -ForegroundColor Green
     }
@@ -158,7 +126,7 @@ if (Test-Path $OutputDir) {
     if ($resultFiles) {
         Write-Host "[FICHIERS] Fichiers resultats:" -ForegroundColor White
         foreach ($file in $resultFiles) {
-            Write-Host "   • $($file.Name)" -ForegroundColor Gray
+            Write-Host "   - $($file.Name)" -ForegroundColor Gray
         }
         
         # Afficher apercu dernier CSV
@@ -179,5 +147,10 @@ Write-Host "1. Analyser les resultats dans $OutputDir" -ForegroundColor White
 Write-Host "2. Comparer les modeles via FPS, precision, F1-score" -ForegroundColor White
 Write-Host "3. Ajuster configs dans configs/ selon resultats" -ForegroundColor White
 Write-Host "4. Optimiser detecteurs si necessaire" -ForegroundColor White
+
+if ($benchmarkFailed) {
+    Write-Host "`n[FIN] BENCHMARKS TERMINES AVEC ERREURS" -ForegroundColor Red
+    exit 1
+}
 
 Write-Host "`n[FIN] BENCHMARKS TERMINES!" -ForegroundColor Green

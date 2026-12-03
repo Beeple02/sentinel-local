@@ -43,6 +43,26 @@ except ImportError as e:
     sys.exit(1)
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _ground_truth_candidates(video_path):
+    """Return likely ground-truth paths for a video, repo-root first."""
+    stem = Path(video_path).stem
+    candidates = []
+    for base in (PROJECT_ROOT, Path.cwd()):
+        candidates.extend(
+            [
+                base / "datasets" / "ground_truth_v2" / f"ostrich_v2_gt_{stem}.json",
+                base / "datasets" / "ground_truth" / f"ostrich_gt_{stem}.json",
+                base / "datasets" / "ground_truth_full" / f"ostrich_gt_{stem}.json",
+                base / "datasets" / "scenarios" / stem / "ground_truth.json",
+            ]
+        )
+    candidates.append(Path(video_path).parent / f"{stem}_gt.json")
+    return candidates
+
+
 @dataclass
 class Scenario:
     """Scenario de test specifique."""
@@ -166,17 +186,9 @@ class ComprehensiveBenchmark:
         
         # Chercher automatiquement si non specifie
         if not gt_path:
-            video_stem = Path(scenario.video_path).stem
-            search_paths = [
-                f"../datasets/ground_truth_v2/ostrich_v2_gt_{video_stem}.json",
-                f"../datasets/ground_truth/ostrich_gt_{video_stem}.json",
-                f"../datasets/ground_truth_full/ostrich_gt_{video_stem}.json",
-                f"../datasets/scenarios/{scenario.name}/ground_truth.json"
-            ]
-            
-            for path in search_paths:
-                if os.path.exists(path):
-                    gt_path = path
+            for candidate in _ground_truth_candidates(scenario.video_path):
+                if candidate.is_file():
+                    gt_path = candidate
                     break
         
         if gt_path and os.path.exists(gt_path):
@@ -865,58 +877,36 @@ class ComprehensiveBenchmark:
             f.write("*Rapport genere automatiquement par Sentinel Benchmark Suite*\n")
 
 
+def create_scenario(video_path) -> Scenario:
+    """Build one scenario for a video and attach its ground truth if present."""
+    video = Path(video_path)
+    gt_path = next(
+        (candidate for candidate in _ground_truth_candidates(video) if candidate.is_file()),
+        None,
+    )
+    return Scenario(
+        name=video.stem,
+        description=f"Video {video.name}",
+        video_path=str(video),
+        duration_seconds=120,
+        ground_truth_path=str(gt_path) if gt_path else None,
+        difficulty="medium",
+        characteristics=["discovered"],
+    )
+
+
 def create_default_scenarios(videos_dir: str = "./videos") -> List[Scenario]:
-    """Cree les scenarios par defaut."""
-    scenarios = [
-        Scenario(
-            name="simple_walking",
-            description="Personne marchant lentement, fond uniforme",
-            video_path=os.path.join(videos_dir, "simple_walking.mp4"),
-            duration_seconds=120,
-            difficulty="easy",
-            characteristics=["single_person", "uniform_background", "good_lighting"]
-        ),
-        Scenario(
-            name="multiple_persons",
-            description="Plusieurs personnes interagissant",
-            video_path=os.path.join(videos_dir, "multiple_persons.mp4"),
-            duration_seconds=180,
-            difficulty="medium",
-            characteristics=["multiple_persons", "interactions", "partial_occlusions"]
-        ),
-        Scenario(
-            name="low_light",
-            description="Scene faiblement eclairee",
-            video_path=os.path.join(videos_dir, "low_light.mp4"),
-            duration_seconds=90,
-            difficulty="hard",
-            characteristics=["low_light", "noise", "shadow"]
-        ),
-        Scenario(
-            name="dynamic_background",
-            description="Fond dynamique (arbres, drapeaux)",
-            video_path=os.path.join(videos_dir, "dynamic_background.mp4"),
-            duration_seconds=150,
-            difficulty="hard",
-            characteristics=["moving_background", "false_positives_risk", "vegetation"]
-        ),
-        Scenario(
-            name="occlusion_test",
-            description="Occlusions partielles et totales",
-            video_path=os.path.join(videos_dir, "occlusion_test.mp4"),
-            duration_seconds=120,
-            difficulty="hard",
-            characteristics=["occlusions", "reappearances", "tracking_challenge"]
-        )
-    ]
-    
-    # Filtrer les scenarios sans video
-    return [s for s in scenarios if os.path.exists(s.video_path)]
+    """Create one scenario per MP4 discovered in videos_dir."""
+    directory = Path(videos_dir)
+    if not directory.is_dir():
+        return []
+    return [create_scenario(video_path) for video_path in sorted(directory.glob("*.mp4"))]
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Benchmark complet Sentinel")
     parser.add_argument("--videos-dir", default="./videos", help="Dossier contenant les videos de test")
+    parser.add_argument("--video", default=None, help="Benchmarker une seule video au lieu de --videos-dir")
     parser.add_argument("--duration", type=int, default=300, help="Duree max par scenario (secondes)")
     parser.add_argument("--models", nargs="+", default=["motion", "yolo", "hybrid"], 
                        help="Modeles a evaluer")
@@ -928,11 +918,18 @@ def main(argv=None):
     args = parser.parse_args(argv)
     
     # Creer scenarios
-    all_scenarios = create_default_scenarios(args.videos_dir)
+    if args.video:
+        video_path = Path(args.video)
+        if not video_path.is_file():
+            print(f"[ERROR] Fichier video non trouve: {args.video}")
+            sys.exit(1)
+        all_scenarios = [create_scenario(video_path)]
+    else:
+        all_scenarios = create_default_scenarios(args.videos_dir)
     
     if not all_scenarios:
         print("[ERROR] Aucune video de test trouvee dans:", args.videos_dir)
-        print("   Place tes videos MP4 dans ce dossier ou utilise --videos-dir")
+        print("   Place tes videos MP4 dans ce dossier, utilise --videos-dir ou --video")
         sys.exit(1)
     
     # Filtrer scenarios
@@ -942,6 +939,11 @@ def main(argv=None):
         scenarios = [s for s in all_scenarios if s.difficulty == "hard"]
     else:
         scenarios = all_scenarios
+
+    if not scenarios:
+        print(f"[ERROR] Aucun scenario ne correspond a --scenario {args.scenario}")
+        print("   Scenarios disponibles: " + ", ".join(s.name for s in all_scenarios))
+        sys.exit(1)
     
     # Ajuster duree
     for scenario in scenarios:
@@ -979,11 +981,13 @@ def main(argv=None):
             
         else:
             print("[ERROR] Aucun resultat genere")
+            sys.exit(1)
     
     except Exception as e:
         print(f"[ERROR] Erreur critique: {e}")
         import traceback
         traceback.print_exc()
+        sys.exit(1)
 
 
 if __name__ == "__main__":
