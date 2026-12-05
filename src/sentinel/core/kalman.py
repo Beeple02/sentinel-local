@@ -35,14 +35,6 @@ class Kalman:
         return self._velocity[1]
 
     @property
-    def vwidth(self):
-        return self._velocity[2]
-
-    @property
-    def vheight(self):
-        return self._velocity[3]
-
-    @property
     def box(self):
         return (self.x, self.y, self.width, self.height)
 

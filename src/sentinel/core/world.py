@@ -1,4 +1,3 @@
-import math
 from dataclasses import dataclass, field
 
 from .tracker import Tracker
@@ -28,10 +27,6 @@ class Track:
     age: int = 1
     missed: int = 0
     history: list = field(default_factory=list)
-
-    @property
-    def speed(self):
-        return math.hypot(self.kalman.vx, self.kalman.vy)
 
 
 class World:

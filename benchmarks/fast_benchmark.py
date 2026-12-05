@@ -13,6 +13,11 @@ import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+try:
+    import psutil
+except ImportError:
+    psutil = None
+
 # Imports Sentinel
 try:
     from sentinel.core.world import Detection
@@ -22,10 +27,12 @@ except ImportError as e:
     print("Installe d'abord sentinel avec: pip install -e .")
     sys.exit(1)
 
+
 # Types de donnees
 @dataclass
 class FastBenchmarkMetrics:
     """Metriques de benchmark."""
+
     model_name: str
     avg_fps: float = 0.0
     avg_latency_ms: float = 0.0
@@ -50,12 +57,14 @@ class FastBenchmarkMetrics:
     detection_stability: float = 0.0  # Variation du nombre de detections
     target_fps_achieved: bool = False
     target_fps: int = 15
-    avg_cpu_percent: float = 0.0  # A implementer avec psutil
-    avg_memory_mb: float = 0.0    # A implementer avec psutil
+    avg_cpu_percent: float = 0.0  # Process CPU when psutil is available
+    avg_memory_mb: float = 0.0  # Process RSS when psutil is available
+
 
 @dataclass
 class BenchmarkConfig:
     """Configuration du benchmark."""
+
     video_path: str
     duration_seconds: int
     models: list[str]
@@ -67,6 +76,7 @@ class BenchmarkConfig:
 
 # Alias conserve pour les anciens scripts qui importaient BenchmarkMetrics.
 BenchmarkMetrics = FastBenchmarkMetrics
+
 
 class FastBenchmark:
     """Benchmark rapide pour evaluer les modeles Sentinel."""
@@ -96,11 +106,13 @@ class FastBenchmark:
             # Chercher a la fois depuis le repertoire courant et depuis la racine
             gt_paths = []
             for base in (Path.cwd(), project_root):
-                gt_paths.extend([
-                    base / "datasets" / "ground_truth_v2" / f"ostrich_v2_gt_{video_name}.json",
-                    base / "datasets" / "ground_truth" / f"{video_name}.json",
-                    base / "videos" / f"{video_name}_gt.json",
-                ])
+                gt_paths.extend(
+                    [
+                        base / "datasets" / "ground_truth_v2" / f"ostrich_v2_gt_{video_name}.json",
+                        base / "datasets" / "ground_truth" / f"{video_name}.json",
+                        base / "videos" / f"{video_name}_gt.json",
+                    ]
+                )
 
         seen = set()
         for gt_path in gt_paths:
@@ -112,7 +124,7 @@ class FastBenchmark:
                 continue
 
             try:
-                with open(gt_path, 'r', encoding='utf-8') as f:
+                with open(gt_path, "r", encoding="utf-8") as f:
                     data = json.load(f)
             except (OSError, json.JSONDecodeError) as exc:
                 print(f"[WARN] Ground truth illisible ({gt_path}): {exc}")
@@ -122,13 +134,11 @@ class FastBenchmark:
             if isinstance(frames, dict):
                 frame_count = len(frames)
                 nonempty = sum(1 for value in frames.values() if value)
-                box_count = sum(len(value) for value in frames.values()
-                                if isinstance(value, list))
+                box_count = sum(len(value) for value in frames.values() if isinstance(value, list))
             elif isinstance(frames, list):
                 frame_count = len(frames)
                 nonempty = sum(1 for value in frames if value)
-                box_count = sum(len(value) for value in frames
-                                if isinstance(value, list))
+                box_count = sum(len(value) for value in frames if isinstance(value, list))
             else:
                 print(f"[WARN] Format ground truth non reconnu: {gt_path}")
                 continue
@@ -148,18 +158,14 @@ class FastBenchmark:
             return MotionDetector(min_area=300)
 
         elif model_name == "yolo":
-            return YOLOv8LightDetector(
-                model_path="yolov8n.pt",
-                confidence=0.25,
-                device="cpu"
-            )
+            return YOLOv8LightDetector(model_path="yolov8n.pt", confidence=0.25, device="cpu")
 
         elif model_name == "hybrid":
             return HybridDetector(
                 min_area=300,
                 yolo_confidence=0.25,
                 yolo_check_interval=30,  # Modifie de 3 a 30 pour performance
-                track_timeout=10
+                track_timeout=10,
             )
 
         else:
@@ -274,6 +280,7 @@ class FastBenchmark:
 
             # Ouvrir video
             import cv2
+
             cap = cv2.VideoCapture(self.config.video_path)
             if not cap.isOpened():
                 print(f"[ERROR] Erreur ouverture video: {self.config.video_path}")
@@ -303,6 +310,11 @@ class FastBenchmark:
             false_negatives = 0
             gt_frames_evaluated = 0
             gt_detections_total = 0
+            cpu_samples = []
+            memory_samples = []
+            process = psutil.Process(os.getpid()) if psutil is not None else None
+            if process is not None:
+                process.cpu_percent(interval=None)  # Prime the non-blocking sampler
 
             print("[Info] Warmup...")
             # Warmup: traiter 30 frames
@@ -338,6 +350,10 @@ class FastBenchmark:
                 latencies.append(det_latency)
                 detection_counts.append(len(detections))
 
+                if process is not None:
+                    cpu_samples.append(process.cpu_percent(interval=None))
+                    memory_samples.append(process.memory_info().rss / (1024 * 1024))
+
                 # Comparer avec ground truth si disponible
                 gt_detections = self._extract_ground_truth_for_frame(frame_idx)
                 if gt_detections is not None:
@@ -370,7 +386,11 @@ class FastBenchmark:
 
                 # Afficher progres
                 if frame_idx % 30 == 0:
-                    current_fps = (frame_idx + 1) / (time.time() - start_time) if (time.time() - start_time) > 0 else 0
+                    current_fps = (
+                        (frame_idx + 1) / (time.time() - start_time)
+                        if (time.time() - start_time) > 0
+                        else 0
+                    )
                     print(f"   Frame {frame_idx + 1}/{target_frames} - FPS: {current_fps:.1f}")
 
                 # Pause pour maintenir frequence cible
@@ -393,13 +413,15 @@ class FastBenchmark:
             metrics.avg_fps = total_frames / total_time if total_time > 0 else 0
             metrics.avg_latency_ms = total_latency / total_frames if total_frames > 0 else 0
             metrics.detection_count = sum(detection_counts)
-            metrics.detections_per_frame = metrics.detection_count / total_frames if total_frames > 0 else 0
+            metrics.detections_per_frame = (
+                metrics.detection_count / total_frames if total_frames > 0 else 0
+            )
 
             # Calcul jitter (variation de latence)
             if len(latencies) > 1:
                 avg_latency = metrics.avg_latency_ms
                 variance = sum((lat - avg_latency) ** 2 for lat in latencies) / len(latencies)
-                metrics.jitter_ms = variance ** 0.5  # Ecart-type
+                metrics.jitter_ms = variance**0.5  # Ecart-type
 
             # Metriques de precision
             metrics.gt_frames_evaluated = gt_frames_evaluated
@@ -414,16 +436,27 @@ class FastBenchmark:
                 if true_positives + false_negatives > 0:
                     metrics.recall = true_positives / (true_positives + false_negatives)
                 if metrics.precision + metrics.recall > 0:
-                    metrics.f1_score = 2 * (metrics.precision * metrics.recall) / (metrics.precision + metrics.recall)
+                    metrics.f1_score = (
+                        2
+                        * (metrics.precision * metrics.recall)
+                        / (metrics.precision + metrics.recall)
+                    )
 
             # Stabilite des detections
             if len(detection_counts) > 1:
                 avg_detections = metrics.detections_per_frame
                 if avg_detections > 0:
-                    variance = sum((count - avg_detections) ** 2 for count in detection_counts) / len(detection_counts)
-                    metrics.detection_stability = variance ** 0.5 / avg_detections  # CV normalise
+                    variance = sum(
+                        (count - avg_detections) ** 2 for count in detection_counts
+                    ) / len(detection_counts)
+                    metrics.detection_stability = variance**0.5 / avg_detections  # CV normalise
 
             metrics.target_fps_achieved = metrics.avg_fps >= self.config.target_fps
+
+            if cpu_samples:
+                metrics.avg_cpu_percent = sum(cpu_samples) / len(cpu_samples)
+            if memory_samples:
+                metrics.avg_memory_mb = sum(memory_samples) / len(memory_samples)
 
             # Affichage resultats
             print(f"\n[Resultats] RESULTATS {model_name.upper()}:")
@@ -435,16 +468,20 @@ class FastBenchmark:
                     f"   GT: {gt_frames_evaluated} frames, {gt_detections_total} boites "
                     f"| TP: {true_positives}, FP: {false_positives}, FN: {false_negatives}"
                 )
-                print(f"   Precision: {metrics.precision:.3f}, Rappel: {metrics.recall:.3f}, F1: {metrics.f1_score:.3f}")
+                print(
+                    f"   Precision: {metrics.precision:.3f}, Rappel: {metrics.recall:.3f}, F1: {metrics.f1_score:.3f}"
+                )
             else:
                 print("   Precision: non evaluee (aucune frame ground truth)")
             print(f"   Stabilite detection: {metrics.detection_stability:.3f}")
+            print(f"   CPU: {metrics.avg_cpu_percent:.1f}% | RSS: {metrics.avg_memory_mb:.1f} MB")
 
             return metrics
 
         except Exception as e:  # noqa: BLE001 - report the failure and keep other models running
             print(f"[ERROR] Erreur benchmark {model_name}: {e}")
             import traceback
+
             traceback.print_exc()
             return metrics
 
@@ -469,40 +506,77 @@ class FastBenchmark:
 
         # CSV detaille
         csv_path = Path(self.config.output_dir) / f"benchmark_fast_{timestamp}.csv"
-        with open(csv_path, 'w', newline='', encoding='utf-8') as f:
+        with open(csv_path, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
 
             # En-tete
-            writer.writerow([
-                'model', 'avg_fps', 'target_fps', 'target_fps_achieved',
-                'avg_latency_ms', 'jitter_ms', 'processed_frames', 'total_frames',
-                'detection_count', 'detections_per_frame', 'precision', 'recall',
-                'f1_score', 'detection_stability', 'gt_frames_evaluated',
-                'gt_detections', 'true_positives', 'false_positives',
-                'false_negatives', 'iou_threshold'
-            ])
+            writer.writerow(
+                [
+                    "model",
+                    "avg_fps",
+                    "target_fps",
+                    "target_fps_achieved",
+                    "avg_latency_ms",
+                    "jitter_ms",
+                    "processed_frames",
+                    "total_frames",
+                    "detection_count",
+                    "detections_per_frame",
+                    "precision",
+                    "recall",
+                    "f1_score",
+                    "detection_stability",
+                    "gt_frames_evaluated",
+                    "gt_detections",
+                    "true_positives",
+                    "false_positives",
+                    "false_negatives",
+                    "iou_threshold",
+                    "avg_cpu_percent",
+                    "avg_memory_mb",
+                ]
+            )
 
             # Donnees
             for model_name, metrics in all_metrics.items():
-                writer.writerow([
-                    model_name, metrics.avg_fps, metrics.target_fps,
-                    metrics.target_fps_achieved, metrics.avg_latency_ms,
-                    metrics.jitter_ms, metrics.processed_frames,
-                    metrics.total_frames, metrics.detection_count,
-                    metrics.detections_per_frame, metrics.precision,
-                    metrics.recall, metrics.f1_score, metrics.detection_stability,
-                    metrics.gt_frames_evaluated, metrics.gt_detections,
-                    metrics.true_positives, metrics.false_positives,
-                    metrics.false_negatives, metrics.iou_threshold
-                ])
+                writer.writerow(
+                    [
+                        model_name,
+                        metrics.avg_fps,
+                        metrics.target_fps,
+                        metrics.target_fps_achieved,
+                        metrics.avg_latency_ms,
+                        metrics.jitter_ms,
+                        metrics.processed_frames,
+                        metrics.total_frames,
+                        metrics.detection_count,
+                        metrics.detections_per_frame,
+                        metrics.precision,
+                        metrics.recall,
+                        metrics.f1_score,
+                        metrics.detection_stability,
+                        metrics.gt_frames_evaluated,
+                        metrics.gt_detections,
+                        metrics.true_positives,
+                        metrics.false_positives,
+                        metrics.false_negatives,
+                        metrics.iou_threshold,
+                        metrics.avg_cpu_percent,
+                        metrics.avg_memory_mb,
+                    ]
+                )
 
         # JSON complet
         json_path = Path(self.config.output_dir) / f"benchmark_fast_{timestamp}.json"
-        with open(json_path, 'w', encoding='utf-8') as f:
-            json.dump({
-                'config': asdict(self.config),
-                'metrics': {k: asdict(v) for k, v in all_metrics.items()}
-            }, f, indent=2)
+        with open(json_path, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "config": asdict(self.config),
+                    "metrics": {k: asdict(v) for k, v in all_metrics.items()},
+                },
+                f,
+                indent=2,
+            )
 
         # Rapport Markdown
         md_path = Path(self.config.output_dir) / f"benchmark_fast_{timestamp}.md"
@@ -515,7 +589,7 @@ class FastBenchmark:
 
     def _generate_report(self, all_metrics: dict[str, FastBenchmarkMetrics], output_path: Path):
         """Genere un rapport Markdown lisible."""
-        with open(output_path, 'w', encoding='utf-8') as f:
+        with open(output_path, "w", encoding="utf-8") as f:
             f.write("# RAPPORT BENCHMARK FAST - Sentinel\n\n")
 
             f.write(f"**Video:** {Path(self.config.video_path).name}\n")
@@ -525,24 +599,40 @@ class FastBenchmark:
             f.write("| Modele | FPS | Latence | Precision | Rappel | F1 |\n")
             f.write("|--------|-----|---------|-----------|--------|----|\n")
 
-            f.writelines(f"| {model_name} | {metrics.avg_fps:.1f} | {metrics.avg_latency_ms:.1f}ms | "
-                       f"{metrics.precision:.3f} | {metrics.recall:.3f} | {metrics.f1_score:.3f} |\n" for model_name, metrics in all_metrics.items())
+            f.writelines(
+                f"| {model_name} | {metrics.avg_fps:.1f} | {metrics.avg_latency_ms:.1f}ms | "
+                f"{metrics.precision:.3f} | {metrics.recall:.3f} | {metrics.f1_score:.3f} |\n"
+                for model_name, metrics in all_metrics.items()
+            )
 
             f.write("\n## DETAILS PAR MODELE\n\n")
 
             for model_name, metrics in all_metrics.items():
                 f.write(f"### {model_name.upper()}\n\n")
                 f.write(f"- **FPS moyen:** {metrics.avg_fps:.1f} (cible: {metrics.target_fps})\n")
-                f.write(f"- **Latence:** {metrics.avg_latency_ms:.1f}ms +/- {metrics.jitter_ms:.1f}ms\n")
-                f.write(f"- **Trames traitees:** {metrics.processed_frames}/{metrics.total_frames}\n")
+                f.write(
+                    f"- **Latence:** {metrics.avg_latency_ms:.1f}ms +/- {metrics.jitter_ms:.1f}ms\n"
+                )
+                f.write(
+                    f"- **Trames traitees:** {metrics.processed_frames}/{metrics.total_frames}\n"
+                )
                 f.write(f"- **Detections/frame:** {metrics.detections_per_frame:.2f}\n")
                 f.write(f"- **Stabilite:** {metrics.detection_stability:.3f}\n")
+                f.write(
+                    f"- **CPU:** {metrics.avg_cpu_percent:.1f}% | **RSS:** {metrics.avg_memory_mb:.1f} MB\n"
+                )
 
                 if metrics.gt_frames_evaluated > 0:
                     f.write(f"- **Metriques precision (IoU >= {metrics.iou_threshold:.2f}):**\n")
-                    f.write(f"  - Precision: {metrics.precision:.3f}, Rappel: {metrics.recall:.3f}, F1: {metrics.f1_score:.3f}\n")
-                    f.write(f"  - Frames GT evaluees: {metrics.gt_frames_evaluated}, boites GT: {metrics.gt_detections}\n")
-                    f.write(f"  - TP: {metrics.true_positives}, FP: {metrics.false_positives}, FN: {metrics.false_negatives}\n\n")
+                    f.write(
+                        f"  - Precision: {metrics.precision:.3f}, Rappel: {metrics.recall:.3f}, F1: {metrics.f1_score:.3f}\n"
+                    )
+                    f.write(
+                        f"  - Frames GT evaluees: {metrics.gt_frames_evaluated}, boites GT: {metrics.gt_detections}\n"
+                    )
+                    f.write(
+                        f"  - TP: {metrics.true_positives}, FP: {metrics.false_positives}, FN: {metrics.false_negatives}\n\n"
+                    )
 
             f.write("## RECOMMANDATIONS\n\n")
 
@@ -559,7 +649,9 @@ class FastBenchmark:
                 evaluated = {k: v for k, v in all_metrics.items() if v.gt_frames_evaluated > 0}
                 if evaluated:
                     best_f1_model = max(evaluated.items(), key=lambda x: x[1].f1_score)[0]
-                    f.write(f"- **Precision globale:** {best_f1_model.upper()} a le meilleur F1-score\n")
+                    f.write(
+                        f"- **Precision globale:** {best_f1_model.upper()} a le meilleur F1-score\n"
+                    )
 
             f.write("\n## CONFIGURATION\n\n")
             f.write(f"- **Detecteurs testes:** {', '.join(all_metrics.keys())}\n")
@@ -568,23 +660,26 @@ class FastBenchmark:
             f.write(f"- **Ground truth:** {'oui' if self.ground_truth else 'non'}\n")
             f.write("- **Dispositif:** CPU (par defaut)\n")
 
+
 def main(argv=None):
+    from sentinel.console import configure_stdio
+
+    configure_stdio()
     parser = argparse.ArgumentParser(description="Benchmark rapide des detecteurs Sentinel")
     parser.add_argument("--video", required=True, help="Chemin vers video MP4")
     parser.add_argument("--duration", type=int, default=60, help="Duree benchmark en secondes")
-    parser.add_argument("--models", default="motion,yolo,hybrid",
-                       help="Modeles a evaluer")
-    parser.add_argument("--output-dir", default="./benchmark_results",
-                       help="Dossier de sortie")
-    parser.add_argument("--target-fps", type=int, default=15,
-                       help="FPS cible pour streaming")
-    parser.add_argument("--gt", default=None,
-                       help="Chemin explicite vers un fichier ground truth Ostrich v2")
-    parser.add_argument("--iou-threshold", type=float, default=0.5,
-                       help="Seuil IoU pour compter un true positive")
+    parser.add_argument("--models", default="motion,yolo,hybrid", help="Modeles a evaluer")
+    parser.add_argument("--output-dir", default="./benchmark_results", help="Dossier de sortie")
+    parser.add_argument("--target-fps", type=int, default=15, help="FPS cible pour streaming")
+    parser.add_argument(
+        "--gt", default=None, help="Chemin explicite vers un fichier ground truth Ostrich v2"
+    )
+    parser.add_argument(
+        "--iou-threshold", type=float, default=0.5, help="Seuil IoU pour compter un true positive"
+    )
 
     args = parser.parse_args(argv)
-    
+
     # Verifier fichier video
     if not os.path.isfile(args.video):
         print(f"[ERROR] Fichier video non trouve: {args.video}")
@@ -599,7 +694,7 @@ def main(argv=None):
         output_dir=args.output_dir,
         target_fps=args.target_fps,
         ground_truth_path=args.gt,
-        iou_threshold=args.iou_threshold
+        iou_threshold=args.iou_threshold,
     )
 
     # Creer benchmark
@@ -616,13 +711,15 @@ def main(argv=None):
             benchmark.save_results(results)
 
             # Resume final
-            print("\n" + "[SUMMARY]"*5)
+            print("\n" + "[SUMMARY]" * 5)
             print("BENCHMARK FAST TERMINE!")
-            print("[SUMMARY]"*5)
+            print("[SUMMARY]" * 5)
 
             for model_name, metrics in results.items():
                 status = "[OK]" if metrics.avg_fps >= config.target_fps else "[WARN]"
-                print(f"{status} {model_name:8s} | FPS: {metrics.avg_fps:5.1f} | Latence: {metrics.avg_latency_ms:6.1f}ms | F1: {metrics.f1_score:.3f}")
+                print(
+                    f"{status} {model_name:8s} | FPS: {metrics.avg_fps:5.1f} | Latence: {metrics.avg_latency_ms:6.1f}ms | F1: {metrics.f1_score:.3f}"
+                )
 
         else:
             print("[ERROR] Aucune metrique generee")
@@ -631,8 +728,10 @@ def main(argv=None):
     except Exception as e:  # noqa: BLE001 - top-level CLI error reporting
         print(f"[ERROR] Erreur benchmark: {e}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

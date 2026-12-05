@@ -19,6 +19,7 @@ from .core.rules import RuleEngine
 from .health import HealthSnapshot, process_memory_mb
 from .io.alerts import AlertDispatcher
 from .io.arduino import ArduinoBridge
+from .io.detectors import HybridDetector
 from .io.detectors.motion import MotionDetector
 from .io.detectors.onnx_yolo import OnnxYoloDetector, OpenVinoYoloDetector
 from .io.detectors.yolov8_light import create_light_detector
@@ -30,7 +31,6 @@ from .io.transport.zmq_pub import Publisher
 from .io.transport.zmq_sub import Subscriber
 from .ui.hud import HUD, TrackView
 from .ui.minimal_hud import MinimalHUD
-from .io.detectors import HybridDetector
 
 log = logging.getLogger("sentinel")
 
@@ -71,11 +71,21 @@ def _detector(cfg):
         # Hybrid detector: motion + YOLO verification
         yolo_check_interval = cfg.get("yolo_check_interval", 3)
         track_timeout = cfg.get("track_timeout", 10)
+        hybrid_model = cfg.get("hybrid_model_path") or "yolov8n.pt"
+        legacy_model = cfg.get("model_path", "")
+        if hybrid_model == "yolov8n.pt" and legacy_model.endswith(".pt"):
+            # Backward compatibility for hybrid profiles that used model_path.
+            hybrid_model = legacy_model
         return HybridDetector(
             min_area=cfg.get("min_area", 300),
             yolo_confidence=cfg.get("yolo_confidence", 0.4),
             yolo_check_interval=yolo_check_interval,
             track_timeout=track_timeout,
+            model_path=hybrid_model,
+            input_size=cfg.get("yolo_input_size", 320),
+            device=cfg.get("yolo_device", "cpu"),
+            nms_threshold=cfg.get("yolo_nms_threshold", 0.45),
+            classes=cfg.get("yolo_classes", [0]),
         )
     return MotionDetector(cfg["min_area"])
 
@@ -139,7 +149,7 @@ class NodeRuntime:
 
         self.pending_ui_commands = []
         headless = args.headless or cfg["headless"]
-        
+
         # Utiliser HUD minimal si spécifié dans la config, sinon HUD normal
         use_minimal = cfg.get("minimal_hud", False)
         if headless:
@@ -151,7 +161,7 @@ class NodeRuntime:
             else:
                 self.hud = HUD(on_command=self.pending_ui_commands.append)
             self.overlay = self.hud
-        
+
         self.overlay.sweep_enabled = self.sweep_active
 
         auth_key = cfg.get("_auth_key")
@@ -746,6 +756,9 @@ def console(args):
 
 
 def main():
+    from .console import configure_stdio
+
+    configure_stdio()
     p = argparse.ArgumentParser(prog="sentinel")
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")

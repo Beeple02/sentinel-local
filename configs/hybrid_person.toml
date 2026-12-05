@@ -1,9 +1,9 @@
-# Profil Hybrid: Motion detection (rapide) + YOLO vérification (précis)
-# Objectif: 15-20 FPS avec bonne reconnaissance personnes
+# Profil Hybrid: Motion detection (rapide) + YOLO verification (periodique)
+# Le debit reel depend du materiel et des parametres ci-dessous.
 source = "0"
 width = 640
 height = 360                    # Hauteur réduite pour FPS amélioré
-fps = 25                        # Cible haute (atteindra ~15-20 avec hybride)
+fps = 25                        # Cadence demandee; le debit reel depend du materiel
 recording = false
 data_dir = "data"
 headless = false
@@ -23,7 +23,8 @@ track_timeout = 20              # [FIX] 100 -> 20: Tracking plus court (1.3s à 
 
 # Paramètres optionnels pour fallback
 onnx_fallback_to_motion = false # Pas besoin avec hybrid
-model_path = "yolov8n.pt"       # Modèle YOLO pour vérification
+hybrid_model_path = "yolov8n.pt"  # Modèle YOLO pour vérification
+yolo_device = "cpu"             # "cpu", "cuda" ou "auto"
 yolo_nms_threshold = 0.5
 yolo_input_size = 320
 yolo_classes = [0]              # Classe 0 = person dans COCO

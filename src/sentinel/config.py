@@ -27,7 +27,9 @@ DEFAULT = {
     "min_area": 500,
     "detector": "motion",
     "model_path": "models/yolo.onnx",
+    "hybrid_model_path": "yolov8n.pt",
     "openvino_device": "AUTO",
+    "yolo_device": "cpu",
     "yolo_confidence": 0.35,
     "yolo_nms_threshold": 0.45,
     "yolo_input_size": 640,
@@ -105,8 +107,13 @@ def validate(config):
         raise ValueError("detector must be 'motion', 'onnx', 'openvino', 'light' or 'hybrid'")
     if not isinstance(config.get("openvino_device"), str) or not config["openvino_device"]:
         raise ValueError("openvino_device must be a non-empty string")
+    if not isinstance(config.get("yolo_device"), str) or not config["yolo_device"]:
+        raise ValueError("yolo_device must be a non-empty string")
+    if not isinstance(config.get("hybrid_model_path"), str) or not config["hybrid_model_path"]:
+        raise ValueError("hybrid_model_path must be a non-empty string")
     if not isinstance(config.get("onnx_fallback_to_motion", False), bool):
-        raise ValueError("onnx_fallback_to_motion must be a boolean")
+        # Configuration errors are intentionally reported as ValueError.
+        raise ValueError("onnx_fallback_to_motion must be a boolean")  # noqa: TRY004
     for key in (
         "camera_fov_h",
         "camera_fov_v",

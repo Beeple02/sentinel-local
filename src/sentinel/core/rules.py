@@ -20,7 +20,6 @@ class RuleEngine:
         self.lines = lines or []
         self.previous = {}
         self.crossing_counts = {line["name"]: {"positive": 0, "negative": 0} for line in self.lines}
-        self.crossings = []
         self.new_crossings = []
         self.class_thresholds = class_thresholds or {}
 
@@ -81,7 +80,6 @@ class RuleEngine:
                         direction = "positive" if new_side > 0 else "negative"
                         self.crossing_counts[line["name"]][direction] += 1
                         crossing = (t.id, line["name"], direction, now)
-                        self.crossings.append(crossing)
                         self.new_crossings.append(crossing)
             self.previous[t.id] = current
             for zone in self.zones:
