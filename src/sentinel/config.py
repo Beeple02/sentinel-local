@@ -103,8 +103,10 @@ def validate(config):
         raise ValueError(
             "area/storage/log limits must be positive; dwell/cooldown/backups cannot be negative"
         )
-    if config["detector"] not in ("motion", "onnx", "openvino", "light", "hybrid"):
-        raise ValueError("detector must be 'motion', 'onnx', 'openvino', 'light' or 'hybrid'")
+    if config["detector"] not in ("motion", "onnx", "openvino", "light", "hybrid", "null"):
+        raise ValueError(
+            "detector must be 'motion', 'onnx', 'openvino', 'light', 'hybrid' or 'null'"
+        )
     if not isinstance(config.get("openvino_device"), str) or not config["openvino_device"]:
         raise ValueError("openvino_device must be a non-empty string")
     if not isinstance(config.get("yolo_device"), str) or not config["yolo_device"]:

@@ -95,6 +95,50 @@ def test_opencv_source_recovers_after_open_and_read_failures(monkeypatch):
         source.close()
 
 
+def test_windows_camera_prefers_dshow_and_files_use_default():
+    import cv2
+
+    from sentinel.io.sources.opencv_source import _backend_candidates
+
+    assert _backend_candidates(0, "nt")[0] == cv2.CAP_DSHOW
+    assert _backend_candidates("0", "nt")[0] == cv2.CAP_DSHOW
+    assert _backend_candidates("clip.mp4", "nt") == [cv2.CAP_ANY]
+    assert _backend_candidates(0, "posix") == [cv2.CAP_ANY]
+
+
+def test_opencv_source_resizes_frames_to_configured_size(monkeypatch):
+    import cv2
+    import numpy as np
+
+    class FakeCapture:
+        def __init__(self, *_args):
+            self.returned = False
+
+        def isOpened(self):
+            return True
+
+        def read(self):
+            if self.returned:
+                return False, None
+            self.returned = True
+            return True, np.zeros((8, 8, 3), dtype=np.uint8)
+
+        def set(self, *_args):
+            return True
+
+        def release(self):
+            pass
+
+    monkeypatch.setattr(cv2, "VideoCapture", FakeCapture)
+    source = OpenCVSource(0, width=4, height=6, max_backoff=0.1)
+    try:
+        frame, _stamp = source.read()
+        assert frame is not None
+        assert frame.shape == (6, 4, 3)
+    finally:
+        source.close()
+
+
 def test_remote_source_preserves_camera_id_and_monotonic_stamp(monkeypatch):
     import cv2
     import numpy as np

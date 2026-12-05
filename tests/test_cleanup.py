@@ -15,6 +15,7 @@ from sentinel.core.rules import RuleEngine
 from sentinel.core.tracker import Tracker
 from sentinel.core.world import Detection
 from sentinel.io.detectors.hybrid import HybridDetector
+from sentinel.io.detectors.null import NullDetector
 from sentinel.ui.minimal_hud import MinimalHUD
 
 
@@ -222,3 +223,14 @@ def test_all_shipped_config_profiles_load():
     for profile in profiles:
         loaded = load(str(profile))
         assert set(DEFAULT).issubset(loaded), profile.name
+
+
+def test_null_detector_yields_no_detections():
+    config = copy.deepcopy(DEFAULT)
+    config["detector"] = "null"
+
+    detector = _detector(config)
+
+    assert isinstance(detector, NullDetector)
+    assert detector.detect(np.zeros((8, 8, 3), dtype=np.uint8)) == []
+    assert detector.latency_ms == 0

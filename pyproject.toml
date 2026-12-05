@@ -19,7 +19,14 @@ dependencies = [
 onnx = ["onnxruntime>=1.17,<2"]
 openvino = ["openvino>=2024.0"]
 arduino = ["pyserial>=3.5,<4"]
-bench = ["psutil>=5.9,<8"]
+bench = [
+    "psutil>=5.9,<8",
+    "matplotlib>=3.8,<4",
+    "notebook>=7,<8",
+    "nbclient>=0.10,<1",
+    "nbformat>=5.10,<6",
+    "ipykernel>=6.29,<7",
+]
 dev = ["pytest>=8,<10", "ruff>=0.5,<1"]
 
 [project.scripts]
