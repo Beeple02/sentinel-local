@@ -4,6 +4,11 @@ The benchmark suite measures detector throughput, latency, detection stability,
 and ground-truth precision/recall. Results are machine-specific; treat them as a
 baseline, not a guarantee.
 
+> Benchmark v2 is the current suite: seven levels, eleven variants, GT v2/v3
+> handling, real resource constraints, reports and a Jupyter notebook. See
+> [benchmarks/v2/README.md](benchmarks/v2/README.md). The v1 scripts and results
+> below are preserved unchanged.
+
 ## Prerequisites
 
 - Python 3.11+ and the project environment:
