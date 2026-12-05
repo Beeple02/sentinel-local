@@ -263,7 +263,7 @@ if ($updated) {
     Write-Host "Prochaines etapes:"
     Write-Host "    1. Retester: .\run_fast.ps1"
     Write-Host "    2. Voir changements: git log --oneline -10"
-    Write-Host "    3. Si probleme: git reset --hard HEAD~1 (annule dernier merge)"
+    Write-Host "    3. Si probleme: git log --oneline -5 puis git revert <commit> (annule proprement)"
 } else {
     Write-Host ""
     Say "[ERROR] AUCUNE MISE À JOUR APPLIQUÉE"

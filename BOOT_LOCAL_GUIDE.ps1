@@ -141,7 +141,7 @@ Write-Host "----------------------------------------" -ForegroundColor Gray
 Write-Host "Choisir une vidéo de test:" -ForegroundColor White
 
 Write-Host "`nOPTION 1: Avec vidéo réelle (si disponible):" -ForegroundColor Cyan
-Write-Host "   .\benchmarks\run_benchmarks.ps1 -FastOnly -VideoPath `".\videos\simple_walking.mp4`"" -ForegroundColor Gray
+Write-Host "   .\benchmarks\run_benchmarks.ps1 -FastOnly -VideoPath `".\videos\BDCdroneE1.mp4`"" -ForegroundColor Gray
 Write-Host "   OU" -ForegroundColor Gray
 Write-Host "   .\benchmarks\run_benchmarks.ps1 -FastOnly -VideoPath `".\videos\ostrich_walking.mp4`"" -ForegroundColor Gray
 

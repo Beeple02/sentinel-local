@@ -11,6 +11,7 @@ param(
     [string]$OutputDir = "./benchmark_results"
 )
 
+$env:PYTHONIOENCODING = "utf-8"
 $benchmarkFailed = $false
 
 Write-Host "[LANCEMENT BENCHMARKS SENTINEL]" -ForegroundColor Cyan

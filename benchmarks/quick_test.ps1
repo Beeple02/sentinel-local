@@ -129,7 +129,7 @@ Write-Host "`n[OK] VOTRE SYSTEME EST PRET POUR LES BENCHMARKS!" -ForegroundColor
 
 Write-Host "`n[COMMANDES] COMMANDES DISPONIBLES:" -ForegroundColor White
 Write-Host "1. Fast Benchmark (2-3 min):" -ForegroundColor Gray
-Write-Host "   .\benchmarks\run_benchmarks.ps1 -VideoPath .\videos\simple_walking.mp4" -ForegroundColor DarkGray
+Write-Host "   .\benchmarks\run_benchmarks.ps1 -VideoPath .\videos\BDCdroneE1.mp4" -ForegroundColor DarkGray
 Write-Host "2. Slow Benchmark (15-30 min):" -ForegroundColor Gray
 Write-Host "   .\benchmarks\run_benchmarks.ps1 -SlowOnly -Scenario all" -ForegroundColor DarkGray
 Write-Host "3. Telecharger videos:" -ForegroundColor Gray

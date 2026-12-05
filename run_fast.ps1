@@ -9,7 +9,7 @@
   - Resolution 640x360 optimisee pour FPS
   - Configuration prete a l'emploi
 
-  Aucune connexion internet necessaire.
+  Aucune connexion internet apres l'installation.
 
 .EXAMPLE
   .\run_fast.ps1                    # Lance avec webcam 0
@@ -18,6 +18,8 @@
   .\run_fast.ps1 --frames 200      # Limite a 200 frames
 #>
 param([Parameter(ValueFromRemainingArguments = $true)]$Rest)
+
+$env:PYTHONIOENCODING = "utf-8"
 
 $root = $PSScriptRoot
 Set-Location $root

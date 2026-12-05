@@ -1,95 +1,81 @@
 ﻿<#
 .SYNOPSIS
-  Test rapide du détecteur hybride (motion + YOLO)
-  
+  Quick smoke test for the hybrid detector (motion + periodic YOLO).
+
 .DESCRIPTION
-  Ce script:
-  1. Teste le détecteur hybride avec source synthétique
-  2. Affiche les FPS et la latence
-  3. Vérifie que la reconnaissance personnes fonctionne
-  
-  Objectif: 15-20 FPS avec bonne précision
+  Checks that yolov8n.pt and configs\hybrid_person.toml exist, then runs the
+  hybrid pipeline on the synthetic source for 10 frames. It reports the measured
+  FPS and latency; those values depend on the machine and detector settings.
+
+.EXAMPLE
+  .\TEST_HYBRID.ps1
 #>
 
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "  TEST DÉTECTEUR HYBRIDE SENTINEL" -ForegroundColor Cyan
+Write-Host "  HYBRID DETECTOR SMOKE TEST" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
-# Vérifier que le modèle YOLOv8n existe
 if (-not (Test-Path "yolov8n.pt")) {
-    Write-Host "[ERROR] Modèle YOLOv8n manquant!" -ForegroundColor Red
-    Write-Host "Téléchargez-le avec:" -ForegroundColor Yellow
+    Write-Host "[ERROR] yolov8n.pt is missing." -ForegroundColor Red
+    Write-Host "Download it with:" -ForegroundColor Yellow
     Write-Host "   .\scripts\get_yolo_simple.ps1" -ForegroundColor White
     exit 1
-} else {
-    $size = (Get-Item "yolov8n.pt").Length / 1MB
-    Write-Host "[OK] Modèle YOLOv8n présent ($([math]::Round($size, 2)) MB)" -ForegroundColor Green
 }
+$size = (Get-Item "yolov8n.pt").Length / 1MB
+Write-Host ("[OK] yolov8n.pt present ({0:N2} MB, untracked)" -f $size) -ForegroundColor Green
 
-# Vérifier que le profil hybride existe
 if (-not (Test-Path "configs\hybrid_person.toml")) {
-    Write-Host "[ERROR] Profil hybrid_person.toml manquant!" -ForegroundColor Red
-    Write-Host "Mettez à jour depuis GitHub:" -ForegroundColor Yellow
-    Write-Host "   git pull origin main" -ForegroundColor White
+    Write-Host "[ERROR] configs\hybrid_person.toml is missing." -ForegroundColor Red
+    Write-Host "Restore it with: git restore -- configs\hybrid_person.toml" -ForegroundColor Yellow
     exit 1
-} else {
-    Write-Host "[OK] Profil hybrid_person.toml présent" -ForegroundColor Green
 }
+Write-Host "[OK] configs\hybrid_person.toml present" -ForegroundColor Green
 
 Write-Host ""
-Write-Host "[FIX] Configuration du détecteur hybride:" -ForegroundColor Cyan
-Write-Host "   - Motion detection: rapide (25+ FPS)" -ForegroundColor Gray
-Write-Host "   - YOLO verification: tous les 3 frames" -ForegroundColor Gray
-Write-Host "   - Tracking: 15 frames timeout" -ForegroundColor Gray
-Write-Host "   - Objectif: 15-20 FPS avec reconnaissance personnes" -ForegroundColor Green
+Write-Host "Hybrid profile:" -ForegroundColor Cyan
+Write-Host "   - Motion detection runs every frame" -ForegroundColor Gray
+Write-Host "   - YOLO verification interval comes from the profile" -ForegroundColor Gray
+Write-Host "   - Track timeout comes from the profile" -ForegroundColor Gray
 Write-Host ""
 
-Write-Host "[START] Lancement test synthétique (10 frames)..." -ForegroundColor Yellow
+Write-Host "[START] Synthetic smoke test (10 frames)..." -ForegroundColor Yellow
 Write-Host ""
 
-# Lancer le test
 $py = ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) {
-    Write-Host "[ERROR] .venv introuvable!" -ForegroundColor Red
-    Write-Host "Lancez d'abord: .\install_local.ps1" -ForegroundColor Yellow
+    Write-Host "[ERROR] .venv is missing." -ForegroundColor Red
+    Write-Host "Create it with: py -3.11 -m venv .venv" -ForegroundColor Yellow
     exit 1
 }
 
-# Test avec source synthétique
 try {
     & $py -m sentinel.cli run --config configs\hybrid_person.toml --source synthetic --frames 10 --headless
-    
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[ERROR] Hybrid smoke test failed with exit code $LASTEXITCODE" -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+
     Write-Host ""
-    Write-Host "[OK] Test terminé!" -ForegroundColor Green
+    Write-Host "[OK] Hybrid smoke test completed." -ForegroundColor Green
     Write-Host ""
-    
-    Write-Host "[METRICS] Prochaines étapes:" -ForegroundColor Cyan
+    Write-Host "Next steps:" -ForegroundColor Cyan
+    Write-Host "   1. Webcam:   & $py -m sentinel.cli run --config configs\hybrid_person.toml --frames 100"
+    Write-Host "   2. Benchmark: & $py scripts\benchmark_fps.py --config configs\hybrid_person.toml --frames 50"
+    Write-Host "   3. Compare motion-only: & $py scripts\benchmark_fps.py --config configs\fast_motion.toml --frames 50"
     Write-Host ""
-    Write-Host "1. Test avec webcam (recommandé):" -ForegroundColor White
-    Write-Host "   & $py -m sentinel.cli run --config configs\hybrid_person.toml --frames 100" -ForegroundColor Gray
-    Write-Host ""
-    Write-Host "2. Benchmark complet:" -ForegroundColor White
-    Write-Host "   & $py scripts\benchmark_fps.py --config configs\hybrid_person.toml --frames 50" -ForegroundColor Gray
-    Write-Host ""
-    Write-Host "3. Comparaison avec motion-only:" -ForegroundColor White
-    Write-Host "   & $py scripts\benchmark_fps.py --config configs\fast_motion.toml --frames 50" -ForegroundColor Gray
-    Write-Host ""
-    Write-Host "[TARGET] Résultats attendus:" -ForegroundColor Green
-    Write-Host "   - FPS: 15-20" -ForegroundColor Gray
-    Write-Host "   - Précision personnes: > 70%" -ForegroundColor Gray
-    Write-Host "   - Latence: < 50ms" -ForegroundColor Gray
-    
+    Write-Host "No FPS, precision, or latency threshold is guaranteed; use the measured output." -ForegroundColor Gray
 } catch {
-    Write-Host "[ERROR] Erreur lors du test: $_" -ForegroundColor Red
+    Write-Host "[ERROR] Hybrid smoke test failed: $_" -ForegroundColor Red
     Write-Host ""
-    Write-Host "[TOOL]  Dépannage:" -ForegroundColor Yellow
-    Write-Host "1. Vérifiez .venv: .\venv\Scripts\python.exe --version" -ForegroundColor Gray
-    Write-Host "2. Réinstallez: .\install_local.ps1 -SkipVenv" -ForegroundColor Gray
-    Write-Host "3. Testez motion-only: .\run_fast.ps1 --frames 50" -ForegroundColor Gray
+    Write-Host "Troubleshooting:" -ForegroundColor Yellow
+    Write-Host "   1. Check .venv: .venv\Scripts\python.exe --version" -ForegroundColor Gray
+    Write-Host "   2. ReRun: .\scripts\verify_install.ps1" -ForegroundColor Gray
+    Write-Host "   3. Motion-only: .\run_fast.ps1 --frames 50" -ForegroundColor Gray
+    exit 1
 }
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "  FIN DU TEST" -ForegroundColor Cyan
+Write-Host "  END OF TEST" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan

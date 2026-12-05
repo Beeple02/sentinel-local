@@ -59,7 +59,7 @@ Write-Host "  Scripts: $(Test-Path scripts\measure_cam.py ? 'OUI' : 'NON')"
 
 # ---------------------------------------------------------------- 2. Vérifier .venv
 Info "2. Verification environnement Python"
-$venvPy = ".\venv\Scripts\python.exe"
+$venvPy = ".venv\Scripts\python.exe"
 if (-not (Test-Path $venvPy)) {
     Warn ".venv introuvable! Creation..."
     
@@ -138,16 +138,16 @@ Info "5. Tests de fonctionnement"
 
 Write-Host ""
 Write-Host "  A) Test webcam (rapide):"
-Write-Host "     .\venv\Scripts\python.exe scripts\measure_cam.py" -ForegroundColor Gray
+Write-Host "     .venv\Scripts\python.exe scripts\measure_cam.py" -ForegroundColor Gray
 
 Write-Host ""
 Write-Host "  B) Test avec video synthetique (pas de webcam):"
-Write-Host "     .\venv\Scripts\python.exe -m sentinel.cli run --source synthetic --frames 50" -ForegroundColor Gray
+Write-Host "     .venv\Scripts\python.exe -m sentinel.cli run --source synthetic --frames 50" -ForegroundColor Gray
 
 Write-Host ""
 Write-Host "  C) Test avec profil fast_motion:"
 if (Test-Path "configs\fast_motion.toml") {
-    Write-Host "     .\venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_motion.toml --frames 50" -ForegroundColor Gray
+    Write-Host "     .venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_motion.toml --frames 50" -ForegroundColor Gray
 } else {
     Warn "     configs\fast_motion.toml non trouve"
     Write-Host "     Creation rapide..."
@@ -159,7 +159,7 @@ fps = 20
 detector = "motion"
 minimal_hud = true
 "@ | Out-File -FilePath "configs\fast_test.toml" -Encoding UTF8
-    Write-Host "     .\venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_test.toml --frames 50" -ForegroundColor Gray
+    Write-Host "     .venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_test.toml --frames 50" -ForegroundColor Gray
 }
 
 # ---------------------------------------------------------------- 6. Problèmes courants
@@ -170,7 +170,7 @@ Write-Host "========================================" -ForegroundColor Cyan
 
 Write-Host ""
 Write-Host "1. 'No module named sentinel'"
-Write-Host "   Solution: & .\venv\Scripts\python.exe -m pip install -e ." -ForegroundColor Gray
+Write-Host "   Solution: & .venv\Scripts\python.exe -m pip install -e ." -ForegroundColor Gray
 
 Write-Host ""
 Write-Host "2. Webcam non detectee (source=0)"
@@ -203,15 +203,14 @@ if ($issues -eq 0) {
 } else {
     Warn "[ERROR] $issues probleme(s) detecte(s)"
     Write-Host ""
-    Write-Host "Solution complete:" -ForegroundColor Yellow
-    Write-Host "  1. Supprimer le dossier et recommencer:" -ForegroundColor Gray
-    Write-Host "     Remove-Item -Recurse -Force sentinel-local" -ForegroundColor Gray
-    Write-Host "  2. Recopier depuis GitHub:" -ForegroundColor Gray
-    Write-Host "     git clone https://github.com/Beeple02/sentinel-local.git" -ForegroundColor Gray
-    Write-Host "  3. Installer avec internet:" -ForegroundColor Gray
-    Write-Host "     cd sentinel-local" -ForegroundColor Gray
-    Write-Host "     python -m venv .venv" -ForegroundColor Gray
-    Write-Host "     .venv\Scripts\python.exe -m pip install -e .[dev,onnx]" -ForegroundColor Gray
+    Write-Host "Solution complete (sans supprimer le depot):" -ForegroundColor Yellow
+    Write-Host "  1. Verifier le dossier courant avec: git status" -ForegroundColor Gray
+    Write-Host "  2. Recreer uniquement l'environnement virtuel:" -ForegroundColor Gray
+    Write-Host "     python -m venv .venv --clear" -ForegroundColor Gray
+    Write-Host "  3. Reinstaller le projet:" -ForegroundColor Gray
+    Write-Host "     .\.venv\Scripts\python.exe -m pip install -e .[dev,bench]" -ForegroundColor Gray
+    Write-Host "  4. Verifier l'installation:" -ForegroundColor Gray
+    Write-Host "     .\scripts\verify_install.ps1" -ForegroundColor Gray
 }
 
 Write-Host ""

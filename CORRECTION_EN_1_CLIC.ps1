@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   Correction des problèmes d'installation Sentinel en 1 clic.
   
@@ -54,19 +54,10 @@ $missingFiles = @()
     }
 }
 
-# Si fast_motion.toml manque, le créer
+# Ne jamais ecrire de fichier suivi dans le depot depuis un script de diagnostic.
 if ("configs\fast_motion.toml" -in $missingFiles) {
-    Write-Host "   Création de configs\fast_motion.toml..." -ForegroundColor Yellow
-    @"
-# Profil Motion Detection ultra-rapide
-source = "0"
-width = 640
-height = 360
-fps = 25
-minimal_hud = true
-detector = "motion"
-"@ | Out-File -FilePath "configs\fast_motion.toml" -Encoding UTF8
-    Write-Host "   [OK] configs\fast_motion.toml créé" -ForegroundColor Green
+    Write-Host "   [WARN] configs\fast_motion.toml manquant" -ForegroundColor Yellow
+    Write-Host "   Restaure-le avec: git diff -- configs\fast_motion.toml" -ForegroundColor Gray
 }
 
 # ----------------------------------------------------------------
@@ -110,7 +101,7 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host "   [OK] Python fonctionne" -ForegroundColor Green
 } else {
     Write-Host "   [ERROR] Python défectueux" -ForegroundColor Red
-    Write-Host "   Recréer .venv: Remove-Item -Recurse -Force .venv" -ForegroundColor Yellow
+    Write-Host "   Recréer .venv: python -m venv .venv --clear" -ForegroundColor Yellow
     exit 1
 }
 
@@ -126,25 +117,10 @@ if (Test-Path "configs\benchmark_motion.toml") {
     Write-Host "     copy configs\benchmark_motion.toml configs\ma_webcam.toml" -ForegroundColor White
 }
 
-# Commande 2: Script test_final.ps1 -> CORRIGÉ
+# Commande 2: commande directe, sans generer de script dans le depot.
 Write-Host ""
-Write-Host "   Création script correct..." -ForegroundColor Gray
-@"
-# Script CORRECT pour tester Sentinel
-# Placez-vous dans sentinel-local avant de lancer
-
-param([Parameter(ValueFromRemainingArguments = `$true)]`$Rest)
-
-`$py = ".venv\Scripts\python.exe"
-if (-not (Test-Path `$py)) {
-    Write-Host "[ERROR] .venv introuvable" -ForegroundColor Red
-    exit 1
-}
-
-& `$py -m sentinel.cli run --config configs\fast_motion.toml @Rest
-"@ | Out-File -FilePath ".\test_correct.ps1" -Encoding UTF8
-
-Write-Host "   [OK] test_correct.ps1 créé" -ForegroundColor Green
+Write-Host "   Utilise directement la commande suivante:" -ForegroundColor Gray
+Write-Host "     .venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_motion.toml" -ForegroundColor White
 
 # ----------------------------------------------------------------
 # 6. CRÉER UN GUIDE DE COMMANDES CORRECTES
@@ -161,7 +137,7 @@ Write-Host "   .venv\Scripts\python.exe -m sentinel.cli run --source synthetic -
 
 Write-Host ""
 Write-Host "C) TEST AVEC PROFIL OPTIMISÉ :" -ForegroundColor Yellow
-Write-Host "   .\test_correct.ps1 --frames 150" -ForegroundColor White
+Write-Host "   .venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_motion.toml --frames 150" -ForegroundColor White
 
 Write-Host ""
 Write-Host "D) BENCHMARK PERFORMANCE :" -ForegroundColor Yellow
@@ -229,8 +205,8 @@ Write-Host ""
 Write-Host "[OK] Problèmes résolus :" -ForegroundColor Green
 Write-Host "   1. Détection automatique du dossier" -ForegroundColor Gray
 Write-Host "   2. Commandes corrigées (plus d'erreurs copy)" -ForegroundColor Gray
-Write-Host "   3. Scripts créés avec chemins corrects" -ForegroundColor Gray
-Write-Host "   4. fast_motion.toml vérifié/créé" -ForegroundColor Gray
+Write-Host "   3. Aucun fichier suivi n'est créé ou modifié" -ForegroundColor Gray
+Write-Host "   4. fast_motion.toml vérifié (restauration manuelle si absent)" -ForegroundColor Gray
 
 Write-Host ""
 Write-Host "[START] Commandes à tester MAINTENANT :" -ForegroundColor Cyan
@@ -244,7 +220,7 @@ Write-Host "   .venv\Scripts\python.exe -m sentinel.cli run --source synthetic -
 
 Write-Host ""
 Write-Host "3. Test avec profil :" -ForegroundColor White
-Write-Host "   .\test_correct.ps1 --frames 100" -ForegroundColor Gray
+Write-Host "   .venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_motion.toml --frames 100" -ForegroundColor Gray
 
 Write-Host ""
 Write-Host "[WARN]  Si problèmes persistants :" -ForegroundColor Yellow
@@ -253,9 +229,9 @@ Write-Host "   - Vérifiez que .venv existe" -ForegroundColor Gray
 Write-Host "   - Essayez avec --source synthetic d'abord" -ForegroundColor Gray
 
 Write-Host ""
-Write-Host "[FILE] Fichiers de diagnostic créés :" -ForegroundColor Cyan
+Write-Host "[FILE] Fichiers de diagnostic :" -ForegroundColor Cyan
 Write-Host "   - TROUBLESHOOTING_GUIDE.md (guide complet)" -ForegroundColor Gray
-Write-Host "   - test_correct.ps1 (script corrigé)" -ForegroundColor Gray
+Write-Host "   - Aucun script généré dans le dépôt" -ForegroundColor Gray
 
 Write-Host ""
 Write-Host "[DONE] Correction terminée !" -ForegroundColor Green
