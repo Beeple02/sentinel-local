@@ -30,9 +30,9 @@ Useful commands from PowerShell:
 - An optional Arduino serial bridge and simulator, PID/sweep commands, and reference Uno/Nano/ESP32 firmware.
 - Reconnect/error tests, loopback transport exercises, and a reproducible synthetic pipeline.
 
-## Verified on 2026-12-04
+## Verified on 2026-12-04/05
 
-- Python suite: 59 passed; Ruff lint, Ruff format check, and `compileall` passed.
+- Python suite: 60 passed; Ruff lint, Ruff format check, and `compileall` passed.
 - Audit cleanup B1-B7: config isolation, OpenVINO default, minimal-HUD node path, benchmark discovery/ground-truth mapping, install-script safety, benchmark/media documentation, packaging extras, verified model download, Docker isolation, and lint/format debt.
 - Uno and Nano firmware compile succeeded with Arduino CLI: Uno 14,966 bytes flash / 565 bytes SRAM; Nano 14,966 bytes flash / 565 bytes SRAM.
 - Synthetic headless recording, authenticated loopback multi-process transport, publisher/camera restart recovery, fake serial telemetry/reconnect, and persisted HUD overlay add/move/delete were exercised. See [`acceptance-status.md`](acceptance-status.md) for detail and scope.

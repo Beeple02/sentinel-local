@@ -82,6 +82,7 @@ $configFiles = @(
     "configs\fast_motion.toml",
     "configs\fast_person.toml",
     "configs\hybrid_person.toml",
+    "configs\remote-console.toml",
     "configs\benchmark_light.toml",
     "configs\benchmark_motion.toml"
 )

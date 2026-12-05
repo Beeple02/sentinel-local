@@ -2,6 +2,7 @@
 
 import copy
 import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -9,7 +10,7 @@ import numpy as np
 from benchmarks import slow_benchmark
 from benchmarks.fast_benchmark import BenchmarkConfig, FastBenchmark
 from sentinel.cli import _detector
-from sentinel.config import DEFAULT
+from sentinel.config import DEFAULT, load
 from sentinel.core.rules import RuleEngine
 from sentinel.core.tracker import Tracker
 from sentinel.core.world import Detection
@@ -212,3 +213,12 @@ def test_yolov8_downloader_pins_a_valid_sha256():
     from scripts.download_yolo import DEFAULT_SHA256
 
     assert re.fullmatch(r"[0-9a-f]{64}", DEFAULT_SHA256)
+
+
+def test_all_shipped_config_profiles_load():
+    profiles = sorted((Path(__file__).resolve().parents[1] / "configs").glob("*.toml"))
+
+    assert profiles
+    for profile in profiles:
+        loaded = load(str(profile))
+        assert set(DEFAULT).issubset(loaded), profile.name
