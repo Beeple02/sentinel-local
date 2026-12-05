@@ -1,0 +1,11 @@
+# Validated direct-dependency versions for the Windows development environment.
+# Use with: .\.venv\Scripts\python.exe -m pip install -c constraints.txt -e ".[dev,bench]"
+# Optional extras (onnx, openvino, arduino) are intentionally not pinned here.
+numpy==2.4.6
+opencv-python==5.1.0.95
+pyzmq==27.3.0
+msgpack==1.2.4
+ultralytics==8.4.225
+pytest==9.2.0
+ruff==0.17.6
+psutil==7.2.2

@@ -4,7 +4,10 @@ After=network.target
 
 [Service]
 Type=simple
+# Replace /opt/sentinel with the checkout path and sentinel with the service user.
 WorkingDirectory=/opt/sentinel
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONIOENCODING=utf-8
 ExecStart=/opt/sentinel/.venv/bin/sentinel run --role node --source 0 --headless --config configs/rpi.toml
 Restart=on-failure
 RestartSec=3

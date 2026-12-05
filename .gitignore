@@ -40,7 +40,8 @@ dist/
 Thumbs.db
 Desktop.ini
 
-# Video files - too large for GitHub
+# Video files: the nine benchmark MP4s are tracked deliberately.
+# New media stays local unless the owner adopts Git LFS.
 *.mp4
 *.avi
 *.mov

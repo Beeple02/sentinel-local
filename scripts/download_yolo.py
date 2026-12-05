@@ -1,78 +1,62 @@
-"""Télécharge le modèle YOLOv8n pour le détecteur hybride."""
+"""Download YOLOv8n.pt with SHA-256 verification.
 
-import urllib.request
+The default digest is the asset published for the pinned Ultralytics release.
+Operators can override it with --sha256 when using a different trusted mirror.
+"""
+
+import argparse
+import hashlib
+import sys
 from pathlib import Path
 
-def download_yolov8n():
-    """Télécharge YOLOv8n.pt depuis ultralytics."""
-    url = "https://github.com/ultralytics/assets/releases/download/v8.1.0/yolov8n.pt"
-    output_path = Path("yolov8n.pt")
-    
-    print(f"Téléchargement de YOLOv8n depuis {url}...")
-    
-    try:
-        # Télécharger le fichier
-        urllib.request.urlretrieve(url, output_path)
-        
-        # Vérifier que le fichier n'est pas vide
-        file_size = output_path.stat().st_size
-        if file_size > 1000000:  # > 1MB
-            print(f"[OK] YOLOv8n téléchargé avec succès ({file_size/1024/1024:.1f} MB)")
-            print(f"Emplacement: {output_path.absolute()}")
-            return True
-        else:
-            print(f"[WARN]  Fichier trop petit ({file_size} bytes), peut-être corrompu")
-            output_path.unlink(missing_ok=True)
-            return False
-            
-    except Exception as e:
-        print(f"[ERROR] Erreur de téléchargement: {e}")
-        return False
+DEFAULT_URL = "https://github.com/ultralytics/assets/releases/download/v8.1.0/yolov8n.pt"
+DEFAULT_SHA256 = "31e20dde3def09e2cf938c7be6fe23d9150bbbe503982af13345706515f2ef95"
 
-def main():
-    """Fonction principale."""
-    print("=" * 50)
-    print("  TÉLÉCHARGEMENT MODÈLE YOLOv8n")
-    print("=" * 50)
-    print()
-    print("Ce modèle est nécessaire pour:")
-    print("  - Détecteur hybride (motion + YOLO)")
-    print("  - Meilleure reconnaissance de personnes")
-    print("  - Objectif: 15-20 FPS avec bonne précision")
-    print()
-    
-    if Path("yolov8n.pt").exists():
-        file_size = Path("yolov8n.pt").stat().st_size
-        print(f"[OK] Modèle déjà présent: yolov8n.pt ({file_size/1024/1024:.1f} MB)")
-        print("Pas besoin de re-télécharger.")
-        return True
-    
-    print("Téléchargement en cours (environ 6MB)...")
-    success = download_yolov8n()
-    
-    if success:
-        print()
-        print("=" * 50)
-        print("  TÉLÉCHARGEMENT RÉUSSI!")
-        print("=" * 50)
-        print()
-        print("Pour tester le détecteur hybride:")
-        print("  .venv\\Scripts\\python.exe -m sentinel.cli run --config configs\\hybrid_person.toml")
-        print()
-    else:
-        print()
-        print("=" * 50)
-        print("  TÉLÉCHARGEMENT ÉCHOUÉ")
-        print("=" * 50)
-        print()
-        print("Solutions alternatives:")
-        print("1. Téléchargez manuellement depuis:")
-        print("   https://github.com/ultralytics/assets/releases/download/v8.1.0/yolov8n.pt")
-        print("2. Placez-le dans le dossier sentinel-local")
-        print("3. Essayez avec --source synthetic pour tester sans modèle")
-        print()
-    
-    return success
+
+def _sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--url", default=DEFAULT_URL)
+    parser.add_argument("--sha256", default=DEFAULT_SHA256)
+    parser.add_argument("--output", default="yolov8n.pt")
+    args = parser.parse_args(argv)
+
+    output = Path(args.output)
+    if output.exists():
+        actual = _sha256(output)
+        if actual.lower() == args.sha256.lower():
+            print(f"[OK] {output} already present and verified ({actual})")
+            return 0
+        print(f"[ERROR] {output} exists but its SHA-256 does not match")
+        print(f"        expected: {args.sha256.lower()}")
+        print(f"        actual:   {actual}")
+        print("        Remove or rename the file explicitly, then run this script again.")
+        return 1
+
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from get_models import download_model
+    except ImportError as exc:
+        print(f"[ERROR] Cannot import the shared verified downloader: {exc}")
+        return 1
+
+    print(f"Downloading {args.url}")
+    try:
+        digest = download_model(args.url, args.sha256, output)
+    except (OSError, ValueError) as exc:
+        print(f"[ERROR] Download failed: {exc}")
+        return 1
+
+    print(f"[OK] Verified SHA-256 {digest}; saved to {output.resolve()}")
+    return 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

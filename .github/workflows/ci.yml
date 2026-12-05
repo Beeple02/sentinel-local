@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,bench]"
+      - name: Tests
+        run: python -m pytest -q
+      - name: Byte-compile
+        run: python -m compileall -q src tests benchmarks scripts
+      - name: Lint
+        run: python -m ruff check src tests benchmarks scripts
+      - name: Format check
+        run: python -m ruff format --check src tests benchmarks scripts
