@@ -58,29 +58,22 @@ Erreur : "Impossible de trouver le chemin ...\sentinel-local\sentinel-local"
 
 **CAUSE :** Le script contient `cd sentinel-local` alors que vous êtes déjà dans `sentinel-local`.
 
-**SOLUTION :** Supprimer ou corriger le script :
+**SOLUTION :** Lancer directement la commande, sans script intermédiaire :
 ```powershell
-# Corriger le script :
-@"
-# Lance Sentinel avec profil personnalisé
-.venv\Scripts\python.exe -m sentinel.cli run --config configs\ma_webcam.toml @args
-"@ | Out-File -FilePath .\test_correct.ps1 -Encoding UTF8
-
-# Lancer :
-.\test_correct.ps1 --frames 100
+.\.venv\Scripts\python.exe -m sentinel.cli run --config configs\ma_webcam.toml --frames 100
 ```
 
 ## [OK] **PROCÉDURE DE RÉPARATION COMPLÈTE**
 
 ### **Étape 1 : Vérifier l'état actuel**
 ```powershell
-cd C:\Users\lucia\Documents\sentinel-local
+cd C:\Users\<vous>\Documents\sentinel-local
 dir
 
 # Vérifier :
 Test-Path .venv                       # Doit être TRUE
 Test-Path scripts\measure_cam.py      # Doit être TRUE
-Test-Path configs\fast_motion.toml    # Doit être TRUE (créé par install_local.ps1)
+Test-Path configs\fast_motion.toml    # Doit être TRUE (profil versionné)
 ```
 
 ### **Étape 2 : Installer les dépendances correctement**
@@ -113,21 +106,12 @@ Test-Path configs\fast_motion.toml    # Doit être TRUE (créé par install_loca
 .venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_motion.toml --frames 100
 ```
 
-### **Étape 4 : Créer un script de lancement corrigé**
+### **Étape 4 : Lancer directement, sans script généré**
 ```powershell
-# Script SIMPLE et SANS ERREUR :
-@"
-param([Parameter(ValueFromRemainingArguments = \$true)]\$Rest)
-
-\$py = \".venv\\Scripts\\python.exe\"
-if (-not (Test-Path \$py)) {
-    Write-Host "[ERROR] .venv introuvable. Lance install_local.ps1 d'abord." -ForegroundColor Red
-    exit 1
-}
-
-& \$py -m sentinel.cli run --config configs\fast_motion.toml @Rest
-"@ | Out-File -FilePath .\sentinel_go.ps1 -Encoding UTF8
+.\.venv\Scripts\python.exe -m sentinel.cli run --config configs\fast_motion.toml --frames 100
 ```
+
+`run_fast.ps1` est le lanceur canonique si vous préférez un script.
 
 ## [START] **COMMANDES RAPIDES POUR TESTER**
 
@@ -159,7 +143,7 @@ if (-not (Test-Path \$py)) {
 sentinel-local/
 +-- .venv/                  # Environnement Python [OK]
 +-- configs/
-|   +-- fast_motion.toml    # Créé par install_local.ps1 [OK]
+|   +-- fast_motion.toml    # Profil versionné [OK]
 |   +-- benchmark_motion.toml # Existe depuis le début [OK]
 |   +-- ... autres .toml
 +-- scripts/
@@ -170,34 +154,33 @@ sentinel-local/
 +-- *.ps1                   # Scripts PowerShell [OK]
 ```
 
-## [SYNC] **RÉINSTALLATION COMPLÈTE (SI TOUT ÉCHOUE)**
+## [SYNC] **RÉPARATION SANS SUPPRIMER LE DÉPÔT**
 
 ```powershell
-# 1. Supprimer tout
-cd C:\Users\lucia\Documents
-Remove-Item -Recurse -Force sentinel-local
+# 1. Vérifier l'état Git (aucune suppression de fichiers)
+git status
 
-# 2. Recopier depuis GitHub
-git clone https://github.com/Beeple02/sentinel-local.git
-cd sentinel-local
+# 2. Recréer uniquement l'environnement virtuel
+py -3.11 -m venv .venv --clear
+.\.venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,bench]"
 
-# 3. Créer environnement Python
-py -3.11 -m venv .venv
+# 3. Vérifier l'installation (lecture seule)
+.\scripts\verify_install.ps1
 
-# 4. Installer avec internet (100% nécessaire)
-.venv\Scripts\python.exe -m pip install --upgrade pip setuptools wheel
-.venv\Scripts\python.exe -m pip install -e .[dev,onnx]
-
-# 5. Tester
-.venv\Scripts\python.exe scripts\measure_cam.py
+# 4. Tester
+.\.venv\Scripts\python.exe scripts\measure_cam.py
 .\run_fast.ps1 --frames 50
 ```
+
+Si le dépôt lui-même est corrompu, clonez-le dans un **nouveau** dossier plutôt
+que de supprimer l'ancien.
 
 ## [TARGET] **COMMANDES FINALES POUR VÉRIFICATION**
 
 ```powershell
 # Vérifier tout est OK :
-cd C:\Users\lucia\Documents\sentinel-local
+cd C:\Users\<vous>\Documents\sentinel-local
 
 Test-Path .venv
 Test-Path configs\fast_motion.toml

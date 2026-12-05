@@ -1,133 +1,91 @@
-# Sentinel Local - Surveillance Vidéo Autonome
+# Sentinel Local - Guide simplifié
 
-[START] **Système de surveillance vidéo intelligent 100% local - Contrôle total sur les connexions internet**
+> **Document historique.** Le guide canonique est [`README.md`](README.md).
+> Cette version a été corrigée le 2026-12-04 pour retirer les promesses non
+> vérifiées (100 % hors ligne, 30 FPS, licence open source).
 
-## [NEW] **Fonctionnalités Clés**
+Sentinel est un prototype de surveillance vidéo local-first. Le pipeline
+principal (source, détection, tracking, règles, enregistrement, HUD) tourne sur
+la machine locale, sans cloud ni télémétrie. L'installation initiale et les
+téléchargements optionnels de modèles nécessitent une connexion internet.
 
-- [OK] **100% LOCAL** - Pas d'internet nécessaire pour fonctionner
-- [OK] **CONTRÔLE TOTAL** - Vous décidez QUAND se connecter pour les mises à jour
-- [OK] **OPTIMISÉ FPS** - Jusqu'à 30 FPS avec le HUD minimal
-- [OK] **DÉTECTION INTELLIGENTE** - Mouvement + tracking + alertes
-- [OK] **OPEN SOURCE** - Code ouvert, auditable, modifiable
+## Fonctionnalités vérifiées
 
-## [START] **Démarrage Rapide**
+- [OK] Sources synthétique, webcam/OpenCV et distante ZeroMQ.
+- [OK] Détection mouvement MOG2 et tracking Kalman avec identifiants stables.
+- [OK] Zones, lignes directionnelles, alertes JSONL et clips AVI.
+- [OK] HUD OpenCV, HUD minimal et mode `--headless`.
+- [OK] Passerelle Arduino optionnelle (simulateur et firmware de référence).
 
-### 1. **Installation (une seule fois)**
-```powershell
-# Téléchargez le script d'installation
-# OU si vous avez déjà le dépôt:
+## Limites connues
 
-cd sentinel-local
-powershell -ExecutionPolicy Bypass -File .\install_local.ps1
-```
+- La détection MOG2 signale des zones en mouvement, pas des personnes.
+- Le mode hybride/YOLO nécessite `yolov8n.pt`, non versionné. Téléchargez-le
+  avec `scripts/download_yolo.py`, qui vérifie son SHA-256.
+- Les performances dépendent de la machine. Sur le CPU de développement, le
+  benchmark rapide mesure environ 22 FPS pour motion et 6-13 FPS pour hybrid
+  selon l'intervalle YOLO. Aucun plafond de 30 FPS n'est garanti.
+- La validation matérielle (caméra, Arduino, compass, servo) reste partielle.
+- Aucune licence n'a été choisie par le propriétaire du dépôt. La visibilité
+  publique ne suffit pas à autoriser la réutilisation.
 
-### 2. **Lancement (hors ligne)**
-```powershell
-.\run_fast.ps1
-```
-
-### 3. **Mises à jour (quand VOUS voulez)**
-```powershell
-# Voir ce qui est disponible (connexion internet)
-.\update_check.ps1
-
-# Appliquer si vous voulez
-.\update_check.ps1 -Apply
-```
-
-## [METRICS] **Performances**
-
-| Mode | FPS | Détection | Internet | Recommandé |
-|------|-----|-----------|----------|------------|
-| **Fast Motion** | 25-30 FPS | Mouvement | [ERROR] Non requis | [OK] OUI |
-| OpenVINO YOLO | 5-10 FPS | Personnes | [ERROR] Non requis* | Si besoin de précision |
-| HUD Complet | 15-20 FPS | Mouvement | [ERROR] Non requis | Pour toutes les infos |
-
-*Besoin d'un modèle ONNX (téléchargement une seule fois)
-
-## [PROTECT] **Vie Privée & Sécurité**
-
-[LOCK] **Vos données restent chez vous:**
-- Vidéos enregistrées localement (`data/` dossier)
-- Aucune connexion cloud automatique  
-- Pas de télématique, pas de tracking
-- Mises à jour MANUELLES uniquement
-
-## [DEMO] **Commandes Pratiques**
+## Installation
 
 ```powershell
-# Lancer avec webcam 0 (recommandé)
-.\run_fast.ps1
-
-# Lancer sans fenêtre (headless)
-.\run_fast.ps1 --headless --frames 1000
-
-# Tester la webcam
-.\.venv\Scripts\python.exe scripts\measure_cam.py
-
-# Benchmark performance
-.\.venv\Scripts\python.exe scripts\benchmark_fps.py --webcam
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,bench]"
+.\scripts\verify_install.ps1
 ```
 
-## [FOLDER] **Structure**
+`install_local.ps1` reste disponible, mais la commande ci-dessus est la voie
+recommandée. Pour les détecteurs ONNX/OpenVINO, ajoutez `.[onnx,openvino]`.
 
-```
-sentinel-local/
-+-- [FILE] install_local.ps1    # Installation (une fois)
-+-- [FILE] run_fast.ps1         # Lancement rapide
-+-- [FILE] update_check.ps1     # Mises à jour manuelles
-+-- [FOLDER] configs/             # Profiles
-|   +-- fast_motion.toml   # [OK] Profil optimisé
-+-- [FOLDER] data/               # Enregistrements locaux
-+-- [FOLDER] src/sentinel/       # Code source
-```
+## Lancement
 
-## [FIX] **Personnalisation**
-
-1. Créez votre profil:
 ```powershell
-copy configs\fast_motion.toml configs\mon_profil.toml
+# Démo synthétique avec fenêtre
+.\run_fast.ps1 --frames 600
+
+# Sans fenêtre, sans enregistrement
+.\run_fast.ps1 --headless --frames 100 --no-record
+
+# Webcam locale
+.\.venv\Scripts\python.exe -m sentinel.cli run --source 0 --config configs\laptop.toml
 ```
 
-2. Éditez `mon_profil.toml`:
-```toml
-source = "0"      # Webcam index
-width = 640       # Résolution
-height = 480      # 
-minimal_hud = true  # [OK] HUD léger pour FPS max
-```
+## Mises à jour manuelles
 
-3. Lancez:
 ```powershell
-.\.venv\Scripts\python.exe -m sentinel.cli run --config configs\mon_profil.toml
+.\update_check.ps1          # vérifie les nouveautés
+.\update_check.ps1 -Apply   # applique après confirmation
 ```
 
-## [?] **FAQ**
+Sentinel ne contacte rien automatiquement. Une connexion est utilisée seulement
+lors d'une installation, d'un téléchargement de modèle ou d'une mise à jour
+demandée explicitement.
 
-**Q: Est-ce que ça se connecte à internet automatiquement?**  
-**R: NON.** Internet est utilisé UNIQUEMENT quand vous lancez `update_check.ps1`.
+## Confidentialité
 
-**Q: J'ai besoin du réseau pour quelque chose?**  
-**R: NON.** Fonctionne 100% hors ligne après installation.
+- Vidéos et événements restent dans `data/` sur la machine locale.
+- Aucun compte, cloud ou télémétrie.
+- Le transport distant ZeroMQ est authentifié par HMAC mais non chiffré.
 
-**Q: Où sont les vidéos?**  
-**R:** Dans le dossier `data/` localement.
+## Dépannage
 
-**Q: Compatible avec quelles webcams?**  
-**R:** Toutes les webcams USB standard (testez avec `scripts/measure_cam.py`).
+- `.venv` absent : recréez-le avec `python -m venv .venv --clear`.
+- Modèle manquant : `scripts/download_yolo.py`.
+- Installation douteuse : `scripts/verify_install.ps1` (lecture seule).
+- Guide détaillé : [`TROUBLESHOOTING_GUIDE.md`](TROUBLESHOOTING_GUIDE.md).
 
-## [CONTACT] **Support & Documentation**
+## Documentation
 
-- [DOCS] **Guide complet:** [INSTALL_GUIDE_FR.md](INSTALL_GUIDE_FR.md)
-- [BUG] **Problèmes:** Vérifiez le guide de dépannage
-- [FIX] **Advanced:** Consultez les fichiers dans `configs/`
+- Installation et architecture : [`README.md`](README.md)
+- Benchmarks : [`README_BENCHMARKS.md`](README_BENCHMARKS.md)
+- Vidéos et ground truth : [`README_VIDEOS.md`](README_VIDEOS.md)
+- Modèles : [`docs/models.md`](docs/models.md)
+- État d'acceptation : [`docs/acceptance-status.md`](docs/acceptance-status.md)
 
-## [FILE] **Licence**
+## Licence
 
-Open Source - Libre d'utilisation, modification et distribution.
-
----
-
-**Développé pour la vie privée, la performance et le contrôle utilisateur.** [PROTECT][VIDEO]
-
-*"Votre surveillance, votre contrôle, votre choix."*
+Aucune licence n'est fournie. Le propriétaire du dépôt doit choisir les termes
+de réutilisation avant qu'une licence puisse être annoncée.

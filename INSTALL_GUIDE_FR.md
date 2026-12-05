@@ -1,9 +1,11 @@
 # Guide d'Installation et Utilisation de Sentinel - MODE LOCAL
 
 ## [LIST] **Principe de Fonctionnement**
-- **Installation initiale**: Clone du dépôt + installation dépendances (une seule fois)
-- **Exécution normale**: 100% hors ligne - pas d'internet nécessaire
-- **Mises à jour**: Manuel uniquement quand VOUS décidez (`update_check.ps1`)
+- **Installation initiale**: Clone du dépôt + installation des dépendances (internet requis)
+- **Exécution normale**: hors ligne après installation, sauf si un modèle optionnel manque
+- **Mises à jour**: manuelles, uniquement quand VOUS décidez (`update_check.ps1`)
+- **Modèles**: aucun poids n'est versionné. `scripts/download_yolo.py` vérifie un
+  SHA-256 épinglé; les modèles ONNX/OpenVINO exigent un SHA-256 fourni par l'opérateur.
 
 ## [START] **ÉTAPE 1: Installation Initiale**
 
@@ -111,10 +113,13 @@ minimal_hud = true     # HUD minimal = plus rapide
 
 | Profil | Détecteur | Résolution | HUD | FPS | Usage |
 |--------|-----------|------------|-----|-----|-------|
-| **`fast_motion`** | Motion | 640x360 | Minimal | 25-30 | **RECOMMANDÉ** - Rapide, hors ligne |
-| `person.toml` | OpenVINO YOLO | 640x480 | Complet | 3-10 | Reconnaissance personnes (besoin modèle) |
-| `laptop.toml` | Motion | 640x480 | Complet | 15-20 | Configuration standard |
-| `rpi.toml` | Motion | 320x240 | Complet | 15-25 | Raspberry Pi optimisé |
+| **`fast_motion`** | Motion | 640x360 | Minimal | ~22 (CPU dev) | **RECOMMANDÉ** - Rapide, hors ligne |
+| `person.toml` | OpenVINO YOLO | 640x480 | Complet | dépend du matériel | Reconnaissance personnes (besoin modèle) |
+| `laptop.toml` | Motion | 640x480 | Complet | dépend du matériel | Configuration standard |
+| `rpi.toml` | Motion | 320x240 | Complet | dépend du matériel | Raspberry Pi optimisé |
+
+Les FPS ci-dessus sont des observations sur le CPU de développement, pas des
+garanties. Mesurez votre matériel avec `benchmarks/run_benchmarks.ps1`.
 
 ## [ALERT] **Dépannage**
 
@@ -168,14 +173,15 @@ minimal_hud = true     # HUD minimal = plus rapide
 ## [LOCK] **Sécurité & Confidentialité**
 
 [OK] **Points positifs:**
-- Aucune connexion internet automatique
+- Aucune connexion internet automatique en fonctionnement normal
 - Toutes les données restent sur votre PC
-- Pas de téléchargement automatique de modèles
 - Mises à jour manuelles seulement quand VOUS décidez
 
 [WARN] **À savoir:**
 - `update_check.ps1` se connecte à GitHub QUAND vous le lancez
-- Si vous utilisez YOLO, le modèle se télécharge au premier lancement
+- L'installation des dépendances et les téléchargements de modèles demandent internet
+- Si `yolov8n.pt` est absent, Ultralytics peut tenter sa propre résolution réseau;
+  préférez `scripts/download_yolo.py` qui vérifie le SHA-256
 - Les vidéos sont enregistrées localement dans `data/`
 
 ## [NOTE] **Fichiers Importants**
@@ -201,10 +207,14 @@ Problèmes courants:
 2. **Python non installé**: `winget install Python.Python.3.11`
 3. **Permissions PowerShell**: Exécutez en tant qu'administrateur
 
-Pour réinstaller complètement:
+Pour réparer sans supprimer le dépôt:
 ```powershell
-Remove-Item -Recurse -Force sentinel-local
-# Puis recommencer depuis l'Étape 1
+# Recréer uniquement l'environnement virtuel
+python -m venv .venv --clear
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,bench]"
+
+# Vérifier l'installation (lecture seule)
+.\scripts\verify_install.ps1
 ```
 
 ## [OK] **Checklist de Démarrage**
@@ -214,6 +224,6 @@ Remove-Item -Recurse -Force sentinel-local
 - [ ] Installation lancée avec `install_local.ps1`
 - [ ] Testé avec `.\run_fast.ps1`
 - [ ] Webcam fonctionne
-- [ ] FPS > 20 (vérifier dans le HUD)
+- [ ] FPS stable sur votre matériel (vérifier dans le HUD)
 
 **Bonne utilisation de Sentinel! [VIDEO]**

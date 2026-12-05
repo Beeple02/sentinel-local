@@ -1,3 +1,10 @@
+> **LEGACY DOCUMENT (2026-12-04).** This file predates the B1-B7 cleanup.
+> It is kept for history and may contain obsolete or destructive commands.
+> Do not follow it. Use `README.md`, `docs/hand-off.md`,
+> `README_BENCHMARKS.md`, and `scripts/verify_install.ps1` instead.
+
+---
+
 # [METRICS] PROMPT: Analyser les résultats du benchmark et créer des graphiques
 
 ## [TARGET] OBJECTIF

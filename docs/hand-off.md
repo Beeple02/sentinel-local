@@ -16,8 +16,8 @@ Useful commands from PowerShell:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\ruff.exe check src tests scripts
-.\.venv\Scripts\ruff.exe format --check src tests scripts
+.\.venv\Scripts\ruff.exe check src tests benchmarks scripts
+.\.venv\Scripts\ruff.exe format --check src tests benchmarks scripts
 .\.venv\Scripts\sentinel.exe bench --frames 300
 ```
 
@@ -30,9 +30,10 @@ Useful commands from PowerShell:
 - An optional Arduino serial bridge and simulator, PID/sweep commands, and reference Uno/Nano/ESP32 firmware.
 - Reconnect/error tests, loopback transport exercises, and a reproducible synthetic pipeline.
 
-## Verified on 2026-11-29
+## Verified on 2026-12-04
 
-- Python suite: 37 passed; Ruff lint, Ruff format check, and `compileall` passed.
+- Python suite: 59 passed; Ruff lint, Ruff format check, and `compileall` passed.
+- Audit cleanup B1-B7: config isolation, OpenVINO default, minimal-HUD node path, benchmark discovery/ground-truth mapping, install-script safety, benchmark/media documentation, packaging extras, verified model download, Docker isolation, and lint/format debt.
 - Uno and Nano firmware compile succeeded with Arduino CLI: Uno 14,966 bytes flash / 565 bytes SRAM; Nano 14,966 bytes flash / 565 bytes SRAM.
 - Synthetic headless recording, authenticated loopback multi-process transport, publisher/camera restart recovery, fake serial telemetry/reconnect, and persisted HUD overlay add/move/delete were exercised. See [`acceptance-status.md`](acceptance-status.md) for detail and scope.
 - The classic ESP32 core 2.0.17 and ESP32Servo 1.2.1 were installed in an isolated tooling directory, but the ESP32 compile was interrupted before a result was obtained. Do not report ESP32 compile as passed.
@@ -43,7 +44,7 @@ Useful commands from PowerShell:
 2. **Actuator/sensor feedback:** Servo angles in telemetry are commanded values, not measured shaft positions. There is no IMU tilt feedback. The optional HMC5883L heading path needs a real sensor test, hard/soft-iron calibration, declination and mount-offset setup, and interference evaluation.
 3. **ESP32 compile:** Reproduce the classic DevKit build with ESP32 core `2.0.17`, ESP32Servo `1.2.1`, and FQBN `esp32:esp32:esp32`. The Uno and Nano branches already compile.
 4. **HUD acceptance:** The UI and overlay persistence have automated/rendered checks, but a complete operator-driven mouse review (lock/unlock, drawing, moving/deleting, alert visibility, reconnects) is still due.
-5. **Tracking and detector quality:** MOG2 identifies motion blobs, not semantic objects. No model is bundled or downloaded automatically. Select a compatible ONNX model from a trusted source, supply its SHA-256, verify output/class mapping, and measure precision/recall and latency on representative footage. Test identity swaps and alert rate under noisy real scenes.
+5. **Tracking and detector quality:** MOG2 identifies motion blobs, not semantic objects. No model weights are bundled. `scripts/download_yolo.py` fetches the pinned YOLOv8n asset with SHA-256 verification; ONNX/OpenVINO models must come from a trusted source with an operator-supplied SHA-256. Verify output/class mapping, and measure precision/recall and latency on representative footage. Test identity swaps and alert rate under noisy real scenes.
 6. **Platforms and deployment:** The current tests ran on Windows only. Validate Linux/Raspberry Pi/Jetson/macOS installs and real multi-machine routing. HMAC authenticates messages but does not encrypt the video stream.
 7. **Project governance:** No open-source license was selected. Add one only after the repository owner chooses the intended reuse terms. Do not claim that public visibility by itself grants a particular license.
 
@@ -57,4 +58,4 @@ Useful commands from PowerShell:
 
 ## Repository hygiene
 
-The repository intentionally excludes `.venv/`, `work/`, `data/`, `outputs/`, generated caches and local `*.overlays.toml` files. These contain local captures, test artifacts, downloaded compiler packages, a test key, or machine-specific edits. Keep real video, credentials, model weights, and sensor/location data out of public commits.
+The repository intentionally excludes `.venv/`, `work/`, `data/`, `outputs/`, generated caches and local `*.overlays.toml` files. These contain local captures, test artifacts, downloaded compiler packages, a test key, or machine-specific edits. The nine benchmark MP4s and their ground-truth JSON are tracked deliberately; keep new real video, credentials, model weights, and sensor/location data out of public commits. See [`../README_VIDEOS.md`](../README_VIDEOS.md) for the media policy.
