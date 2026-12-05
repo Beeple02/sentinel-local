@@ -21,6 +21,7 @@ from .io.alerts import AlertDispatcher
 from .io.arduino import ArduinoBridge
 from .io.detectors import HybridDetector
 from .io.detectors.motion import MotionDetector
+from .io.detectors.null import NullDetector
 from .io.detectors.onnx_yolo import OnnxYoloDetector, OpenVinoYoloDetector
 from .io.detectors.yolov8_light import create_light_detector
 from .io.recorder import EventClipBuffer, Recorder
@@ -36,6 +37,8 @@ log = logging.getLogger("sentinel")
 
 
 def _detector(cfg):
+    if cfg["detector"] == "null":
+        return NullDetector()
     if cfg["detector"] == "light":
         try:
             return create_light_detector(cfg)
@@ -96,7 +99,13 @@ def _frame_source(cfg, source=None):
         return SyntheticSource(cfg["width"], cfg["height"], cfg["fps"])
     if src == "remote":
         return RemoteSource(cfg["endpoint"], cfg.get("_auth_key"))
-    return OpenCVSource(int(src) if str(src).isdigit() else src, loop=True)
+    return OpenCVSource(
+        int(src) if str(src).isdigit() else src,
+        loop=True,
+        width=cfg["width"],
+        height=cfg["height"],
+        fps=cfg["fps"],
+    )
 
 
 HUD_MODES = ("DAY", "NIGHT", "THERMAL", "EDGES")
